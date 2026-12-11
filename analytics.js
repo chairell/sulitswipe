@@ -3,7 +3,7 @@
 //   compare (category), view_promos, find_nearby, share (app or result). Never the amount, shop, cards or location.
 // Google signals and ad personalisation are off. Nothing loads until GA_ID is set, and anyone can turn it off
 // in Settings ("Share anonymous usage stats").
-const GA_ID = "";   // your GA4 measurement ID, e.g. "G-AB12CD34EF" (Admin → Data streams → your web stream)
+const GA_ID = "G-2PG70S7GR9";   // GA4 measurement ID (Admin → Data streams → Sulit Swipe); set to "" to switch analytics off
 
 const Stats = (() => {
   const ls = (k, v) => { try { if (v === undefined) return localStorage[k]; if (v === null) localStorage.removeItem(k); else localStorage[k] = v; } catch (e) {} };
