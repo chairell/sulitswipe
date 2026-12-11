@@ -57,7 +57,7 @@
 <meta property="og:url" content="https://chairell.github.io/sulitswipe/">
 <meta name="twitter:card" content="summary_large_image">
 <style>
-:root{--hot:#ff4d2e;--ink:#1b1230;--sun:#ffd23f;--bg:#f6f3ef;--surface:#fff;--mut:#6b6280;--line:#e9e4ee;--fill:#eeeaf2;
+:root{--hot:#ff4d2e;--ink:#1b1230;--sun:#ffd23f;--bg:#f6f3ef;--surface:#fff;--mut:#5f5674;--line:#e9e4ee;--fill:#eeeaf2;
   --good:#15803d;--goodbg:#effaf3;--warn:#c2410c;--warnbg:#fff4ed;--bar:rgba(250,248,245,.96);
   --safe-b:env(safe-area-inset-bottom);--tab-h:58px;color-scheme:light dark}
 @media (prefers-color-scheme: dark){:root{--ink:#f4f1f8;--bg:#0f0b16;--surface:#1c1626;--mut:#a59cb6;--line:#2c2438;--fill:#2a2236;
@@ -137,6 +137,16 @@ details.allp summary{font-weight:700;font-size:15px;color:var(--hot);min-height:
 .spin{display:inline-block;width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--hot);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-3px;margin-right:6px}
 @keyframes sp{to{transform:rotate(360deg)}}
 
+
+/* UX pass: softer badge for weak results, small share link, hint line, offer pills, slider toggle */
+.badge.soft{background:var(--fill);color:var(--ink)}
+.hint{font-size:14px;margin:10px 0 0;padding:9px 11px;border-radius:10px;background:var(--goodbg);color:var(--ink)}.hint a{font-weight:700;text-decoration:none}
+.sharelink{display:block;margin:12px 0 0 auto;font-size:14px;font-weight:700;color:var(--hot);min-height:32px}
+.pill.offer{background:var(--sun);color:#1b1230}
+.sliderbtn{flex:none;width:38px;height:38px;border-radius:12px;background:var(--fill);display:grid;place-items:center}
+.sliderbtn svg{width:20px;height:20px;stroke:var(--mut);fill:none;stroke-width:2}.sliderbtn[aria-pressed=true]{background:var(--ink)}.sliderbtn[aria-pressed=true] svg{stroke:var(--bg)}
+body:not(.slider) #slider,body:not(.slider) .ticks{display:none}
+body:not(.slider) .dock{padding-bottom:10px}
 /* Bottom dock (thumb zone) */
 .dock{position:fixed;left:0;right:0;bottom:calc(var(--tab-h) + var(--safe-b));z-index:6;background:var(--bar);
   -webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);border-top:.5px solid var(--line);padding:10px 0 6px}
@@ -162,7 +172,7 @@ input[type=range]{display:block;width:calc(100% - 32px);margin:12px 16px 2px;hei
 .tab{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;color:var(--mut)}
 .tab svg{width:25px;height:25px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .tab.on{color:var(--hot)}
-.count{position:absolute;top:6px;left:calc(50% + 8px);background:var(--hot);color:#fff;font-size:10px;font-weight:800;border-radius:9px;padding:1px 5px;line-height:14px}
+.count{position:absolute;top:6px;left:calc(50% + 8px);background:var(--fill);color:var(--mut);font-size:10px;font-weight:800;border-radius:9px;padding:1px 5px;line-height:14px}
 .count:empty{display:none}
 
 /* Grouped lists (My cards / Settings) */
@@ -301,6 +311,7 @@ body:not(.c) .dock{display:none}
   <div class="amtrow">
     <label class="amtbox"><span>₱</span><input id="amt" type="text" inputmode="decimal" autocomplete="off" placeholder="0" oninput="amtTyped()" onchange="compare(true)" enterkeyhint="done"></label>
     <div class="hscroll recents" id="quick"></div>
+    <button id="sliderBtn" class="sliderbtn" onclick="toggleSlider()" aria-label="Show amount slider" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 12h18"/><circle cx="9" cy="12" r="3"/></svg></button>
   </div>
   <input id="slider" type="range" min="0" max="1000" step="1" value="0" oninput="slid()" onchange="compare(true)" aria-label="Amount">
   <div class="ticks"><span style="left:0">₱0</span><span style="left:31.6%">₱10k</span><span style="left:70.7%">₱50k</span><span>₱100k</span></div>

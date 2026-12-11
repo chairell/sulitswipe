@@ -26,6 +26,11 @@ if (ED) try { if (!localStorage[KEY]) save(); } catch (e) {}   // keep the walle
 const peso0 = n => "₱" + Math.round(n).toLocaleString("en-PH");
 const peso = n => "₱" + n.toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const pct = (v, a) => (v / a * 100).toFixed(2) + "%";
+// Glanceable versions for the hero and cheat sheet; the breakdown keeps the exact figures.
+const pct1 = (v, a) => (v / a * 100).toFixed(1) + "%";
+const pesoHero = n => n >= 10 ? peso0(n) : peso(n);
+const pesoShort = a => a >= 1000 && a % 100 == 0 ? "₱" + (a / 1000).toLocaleString("en-PH", { maximumFractionDigits: 1 }) + "k" : peso0(a);
+const GOOD = 0.01;   // 1% back or more counts as a strong result
 const num = n => (+n.toFixed(2)).toLocaleString("en-PH");
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 
@@ -36,6 +41,9 @@ const toSlider = a => Math.min(1000, Math.round(Math.sqrt(a / MAXAMT) * 1000));
 const getAmt = () => +$("amt").value.replace(/[^\d.]/g, "") || 0;
 const fmtAmt = a => a ? a.toLocaleString("en-PH", { maximumFractionDigits: 2 }) : "";
 function setAmtBox(a) { $("amt").value = fmtAmt(a); }
+// The slider is hidden by default (typing or a recent amount is faster at the till); a button shows it.
+function toggleSlider() { S.slider = !S.slider; save(); applySlider(); }
+function applySlider() { document.body.classList.toggle("slider", !!S.slider); $("sliderBtn").setAttribute("aria-pressed", !!S.slider); sizeDock(); }
 function slid() { setAmtBox(toAmt(+$("slider").value)); compare(false); }
 function amtTyped() {
   // Reformat while typing and keep the cursor after the same digit.
@@ -86,10 +94,18 @@ const ICON = { Dining: "🍽️", Groceries: "🛒", Drugstore: "💊", Fuel: "�
 function setCat(c) { S.cat = c; save(); renderCats(); compare(false); }
 function renderCats() {
   $("cats").innerHTML = CATS.map(c => `<button class="chip ${c == S.cat ? "on" : ""}" onclick="setCat('${c}')">${ICON[c] || ""} ${c}</button>`).join("");
-  const on = $("cats").querySelector(".on"); if (on) on.scrollIntoView({ block: "nearest", inline: "nearest" });
+  centreChip($("cats"));
+}
+// Keep the selected chip fully in view (centred), so it's never cut off at the edge.
+function centreChip(box) {
+  const on = box && box.querySelector(".on"); if (!on) return;
+  requestAnimationFrame(() => box.scrollTo({ left: Math.max(0, on.offsetLeft - (box.clientWidth - on.offsetWidth) / 2), behavior: "instant" }));
 }
 function renderQuick() {
-  $("quick").innerHTML = S.amts.map(a => `<button class="chip" onclick="setAmt(${a})">${peso0(a)}</button>`).join("");
+  $("quick").innerHTML = S.amts.map(a => `<button class="chip" onclick="setAmt(${a})" aria-label="${peso0(a)}">${pesoShort(a)}</button>`).join("");
+  // Show only the recent amounts that fit whole; a half-visible chip reads as broken.
+  requestAnimationFrame(() => { const box = $("quick"), right = box.getBoundingClientRect().right;
+    for (const c of box.children) c.hidden = c.getBoundingClientRect().right > right + 1; });
 }
 
 // ── My cards ──
@@ -205,7 +221,7 @@ function calc(c, cat, a, m) {
     d: `This card only earns ${best.o.prog.split(" (")[0]}, not the ${progLabel()} you collect. Its value assumes you'd still use those miles.` });
   let v = best.v;
   if (c.cap && v > c.cap) { v = c.cap; badges.unshift({ t: "Capped", warn: true, d: `This purchase would earn more, but the cap limits it to ${peso0(c.cap)}.` }); }
-  if (best.o.kind == "miles") badges.push({ t: `Miles at ${peso(S.mileVal)}`, d: `Value assumes 1 airline mile = ${peso(S.mileVal)}. Change it in Settings.` });
+  if (best.o.kind == "miles") badges.push({ t: `1 mile = ${peso(S.mileVal)}`, d: `Value assumes 1 airline mile = ${peso(S.mileVal)}. Change it in Settings.` });
   if (mult > 1) badges.push({ t: `${mult}x ${cat}`, good: true, d: `This card earns ${mult}x points on ${cat}.` });
   const other = opts.filter(x => x !== best).map(x => `${x.how}: ${peso(x.v)}${pool.includes(x) ? "" : " (not your programme)"}`);
   if (other.length) notes.push("Other option — " + other.join("; ") + ".");
@@ -220,10 +236,11 @@ function tagTap(e, el) {
   const n = el.parentElement.nextElementSibling, same = !n.hidden && n.dataset.src == el.dataset.d;
   n.textContent = el.dataset.d; n.dataset.src = el.dataset.d; n.hidden = same;
 }
+const RATES_CHECKED = "Nov 25, 2026";
 const breakdown = (x, a) => `<table><tr><td>Earn</td><td>${esc(x.earned)}</td></tr><tr><td>Conversion</td><td>${esc(x.conv)}</td></tr>
   <tr><td>Redemption</td><td>${esc(x.redeem)}</td></tr><tr><td>Value</td><td>${peso(x.value)} (${pct(x.value, a)} back)</td></tr></table>
   ${x.notes.length ? `<p class="small">${x.notes.map(esc).join("<br>")}</p>` : ""}
-  <p class="small"><a href="${x.c.src}" target="_blank" rel="noopener">Source: ${esc(x.c.bank)} terms</a></p>`;
+  <p class="small"><a href="${x.c.src}" target="_blank" rel="noopener">Source: ${esc(x.c.bank)} terms</a> · rates checked ${esc(x.c.checked || RATES_CHECKED)}</p>`;
 
 
 // final = true when the user lets go of the slider, finishes typing or picks a recent amount (saves it to recents).
@@ -238,19 +255,20 @@ function compare(final) {
   }
   if (!a) {
     $("results").innerHTML = `<div class="card empty"><div class="big">👇</div><h2>How much are you paying?</h2>
-      <p class="small">Pick a category, then slide or type the amount. Your best card shows up here.</p></div>`;
+      <p class="small">Pick a category, then type the amount or tap a recent one. Your best card shows up here.</p></div>`;
     return;
   }
   if (final) { S.amts = [a, ...S.amts.filter(x => x != a)].slice(0, 5); save(); renderQuick(); }
   const r = mine.map(c => ({ c, ...calc(c, S.cat, a, S.merch) })).sort((x, y) => y.value - x.value);
   const w = r[0], open = $("results").querySelector("details.how[open]") && window._last && window._last.r[0].c.id == w.c.id;
   let h = `<div class="card win hero">
-    <span class="badge">USE THIS ONE 🔥</span>
+    ${w.value / a >= GOOD ? `<span class="badge">USE THIS ONE 🔥</span>` : `<span class="badge soft">BEST OF YOUR CARDS</span>`}
     <div class="bank">${esc(w.c.bank)}</div><div class="hname">${esc(w.c.name)}</div>
-    <div class="hval">${peso(w.value)} <span>back</span></div><div class="hpct">${pct(w.value, a)} on ${peso0(a)} · ${ICON[S.cat] || ""} ${esc(S.cat)}</div>
+    <div class="hval">${pesoHero(w.value)} <span>back</span></div><div class="hpct">${pct1(w.value, a)} on ${peso0(a)} · ${ICON[S.cat] || ""} ${esc(S.cat)}</div>
+    ${hint(w, a)}
     ${badgeHtml(w)}
     <details class="how" ${open ? "open" : ""}><summary>How is this calculated?</summary>${breakdown(w, a)}</details>
-    <button class="btn plain" onclick="shareResult()">Share this result</button></div>`;
+    <button class="sharelink" onclick="shareResult()">Share result ↗</button></div>`;
   if (r.length > 1) h += `<div class="sect">Your other cards</div><div class="card">${r.slice(1).map(x => {
     const diff = w.value - x.value;
     return `<details class="rowd"><summary><div class="rtop"><span class="rname">${esc(x.c.name)}</span><span class="rpct">${x.value ? pct(x.value, a) : "0%"}</span></div>
@@ -259,6 +277,15 @@ function compare(final) {
   if (ED) h += otherCards(a, w);
   $("results").innerHTML = h;
   window._last = { r, a };
+}
+// When the best card you own is weak, say so and point to something better (a bank card you don't have, in an edition).
+function hint(w, a) {
+  if (w.value / a >= GOOD) return "";
+  if (ED) {
+    const o = CARDS.filter(c => !S.owned.includes(c.id)).map(c => ({ c, v: calc(c, S.cat, a, S.merch).value })).sort((x, y) => y.v - x.v)[0];
+    if (o && o.v - w.value >= 1) return `<p class="hint">💡 <b>${esc(o.c.name)}</b> would earn ${peso0(o.v - w.value)} more on this. <a href="#other" onclick="document.getElementById('other').scrollIntoView({behavior:'smooth'});return false">Compare ›</a></p>`;
+  }
+  return `<p class="hint">Under 1% back. Check the promos below: one may beat it.</p>`;
 }
 // BPI edition extra: how the bank's cards you don't have would do on this purchase, to help pick the next card.
 function otherCards(a, best) {
@@ -270,17 +297,20 @@ function otherCards(a, best) {
       <div class="rsub">${x.value ? peso(x.value) + " back" : "Earns nothing here"}${best ? (d > 0.005 ? ` · <b style="color:var(--good)">${peso(d)} more than your ${esc(best.c.name)}</b>` : d < -0.005 ? ` · ${peso(-d)} less than yours` : " · same as yours") : ""}</div>
       ${badgeHtml(x)}</summary>${breakdown(x, a)}<button class="wbtn add" style="margin-top:8px" onclick="addCard('${x.c.id}');compare(false)">＋ I have this card</button></details>`;
   };
-  return `<div class="sect">${best ? `Other ${ED.bank} cards for this purchase` : `Best ${ED.bank} cards for this purchase`}</div><div class="card">
-    <p class="small" style="margin:0 0 10px">${ICON[S.cat] || ""} ${esc(S.cat)}, ${peso0(a)}. Cards you don't have, ranked by what they'd earn${best ? "" : ""}. Spend conditions are assumed not met.</p>
+  return `<div class="sect" id="other">${best ? `Other ${ED.bank} cards for this purchase` : `Best ${ED.bank} cards for this purchase`}</div><div class="card">
+    <p class="small" style="margin:0 0 10px">${ICON[S.cat] || ""} ${esc(S.cat)}, ${peso0(a)}. Cards you don't have, ranked by what they'd earn. Assumes you don't hit any minimum-spend bonus.</p>
     ${r.slice(0, 3).map(row).join("")}${r.length > 3 ? `<details class="allp"><summary>Show ${r.length - 3} more ›</summary>${r.slice(3).map(row).join("")}</details>` : ""}</div>`;
 }
+// Best card per category. Hidden with fewer than 2 cards (every row would be the same card). In a bank edition
+// it covers all of that bank's cards and marks the ones you have, so it doubles as a "which card to get" guide.
 function cheatSheet(mine, openIt) {
-  if (!mine.length) { $("cheatWrap").innerHTML = ""; return; }
+  const pool = ED ? CARDS : mine;
+  if (ED ? !CARDS.length : mine.length < 2) { $("cheatWrap").innerHTML = ""; return; }
   const wasOpen = $("cheatWrap").querySelector("details[open]");
   $("cheatWrap").innerHTML = `<details class="card cheat" ${openIt || wasOpen ? "open" : ""}><summary>🧾 Cheat sheet</summary>
-    <p class="small" style="margin:6px 0 0">Your best card per category, for a ₱5,000 purchase.</p><table>${CATS.map(cat => {
-    const b = mine.map(c => ({ c, v: calc(c, cat, 5000, "").value })).sort((x, y) => y.v - x.v)[0];
-    return `<tr><td>${ICON[cat] || ""} ${cat}</td><td><b>${esc(b.c.name)}</b> · ${pct(b.v, 5000)}</td></tr>`;
+    <p class="small" style="margin:6px 0 0">${ED ? `Best ${ED.bank} card per category for a ₱5,000 purchase. ✓ = in your wallet.` : "Your best card per category, for a ₱5,000 purchase."}</p><table>${CATS.map(cat => {
+    const b = pool.map(c => ({ c, v: calc(c, cat, 5000, "").value })).sort((x, y) => y.v - x.v)[0];
+    return `<tr><td>${ICON[cat] || ""} ${cat}</td><td><b>${esc(b.c.name)}</b>${ED && S.owned.includes(b.c.id) ? " ✓" : ""} · ${pct1(b.v, 5000)}</td></tr>`;
   }).join("")}</table></details>`;
 }
 function baseUrl() { return location.href.split(/[?#]/)[0]; }
@@ -331,18 +361,12 @@ function renderPromos() {
   const live = PROMOS.filter(p => banks.has(p.bank) && (!p.validUntil || p.validUntil >= t));
   const here = live.filter(p => p.category == S.cat);
   if (!live.length) { el.innerHTML = ""; return; }
-  const row = p => {
-    const days = p.validUntil ? Math.round((new Date(p.validUntil) - new Date(t)) / 864e5) : null;
-    const when = days == null ? "" : days <= 7 ? ` · <b>${days ? `ends in ${days} day${days > 1 ? "s" : ""}` : "ends today"}</b>`
-      : ` · until ${new Date(p.validUntil).toLocaleDateString("en-PH", { month: "short", day: "numeric", year: "numeric" })}`;
-    return `<a class="promo" href="${esc(p.url)}" target="_blank" rel="noopener"><b>${esc(promoTitle(p))}</b><span class="small">${esc(p.bank)}${p.cards == "credit+debit" ? " credit &amp; debit" : " credit cards"}${when}</span></a>`;
-  };
-  // Ending soonest first (undated last); show 5, the rest behind a tap.
+  // Just the top 3 here: promos with a stated discount or cashback first, then ending soonest. The rest live in the Promos tab.
+  const top = [...here].sort((x, y) => (!!offerOf(y) - !!offerOf(x)) || (x.validUntil || "9999").localeCompare(y.validUntil || "9999")).slice(0, 3);
   el.innerHTML = `<div class="sect">🎁 Promos for your cards</div><div class="card">
-    ${here.length ? `<p class="small" style="margin-top:0">${here.length} ${esc(S.cat.toLowerCase())} promo${here.length > 1 ? "s" : ""} from your banks. These can beat the points above, so check the terms.</p>${here.slice(0, 5).map(row).join("")}
-      ${here.length > 5 ? `<details class="allp"><summary>Show ${here.length - 5} more ›</summary>${here.slice(5).map(row).join("")}</details>` : ""}`
-      : `<p class="small" style="margin:0">No ${esc(S.cat.toLowerCase())} promos from your banks right now. Try another category.</p>`}
-    <button class="morebtn" style="text-align:left;padding:0" onclick="openPromos('${S.cat}')">See all promos and what's near you ›</button></div>`;
+    ${here.length ? `<p class="small" style="margin-top:0">These can beat the points above, so check the terms.</p>${top.map(p => promoRow(p)).join("")}`
+      : `<p class="small" style="margin:0">No ${esc(S.cat.toLowerCase())} promos from your banks right now.</p>`}
+    <button class="morebtn" style="text-align:left;padding:0" onclick="openPromos('${S.cat}')">${here.length > 3 ? `See all ${here.length} ${esc(S.cat.toLowerCase())} promos ›` : "See all promos and what's near you ›"}</button></div>`;
 }
 let PROMOS_UPDATED = "";
 fetch("promos.json").then(r => r.json()).then(d => {
@@ -372,12 +396,26 @@ function yourCard(p) {
   const c = mine.find(c => p.cardNames.some(n => { const a = norm(n), b = norm(c.name.replace(/^metrobank\s+/i, "")); return a.includes(b) || b.includes(a); }));
   return c ? c.name : null;
 }
+// The offer stated in a promo title, e.g. "20% OFF", "₱500 cashback", "0% instalment", for a quick value pill.
+function offerOf(p) {
+  const t = promoTitle(p);
+  let m = t.match(/(up to\s+)?(\d{1,2}(?:\.\d)?)\s?%\s*(off|discount|cash\s?back|rebate|savings|back)/i);
+  if (m) return `${m[1] ? "Up to " : ""}${m[2]}% ${/cash|back|rebate/i.test(m[3]) ? "back" : "off"}`;
+  m = t.match(/(?:php|₱|p)\s?([\d,]{3,7})\s*(?:[a-z]+\s+){0,2}?(off|cash\s?back|rebate|discount|e?gcs?|gift)/i);
+  if (m) return `₱${m[1]} ${/cash|rebate/i.test(m[2]) ? "back" : /gc|gift/i.test(m[2]) ? "gift" : "off"}`;
+  m = t.match(/0%\s*instal+ment(?:\s+up\s+to)?\s+(\d+)\s*months?/i) || (/0%\s*instal+ment/i.test(t) && [0, ""]);
+  if (m) return `0% instalment${m[1] ? " · " + m[1] + " mo" : ""}`;
+  if (/buy\s*1\s*take\s*1|b1t1/i.test(t)) return "Buy 1 take 1";
+  if (/\bfree\b/i.test(t)) return "Freebie";
+  return "";
+}
 function promoRow(p, extra = "") {
   const d = daysLeft(p), mine = yourCard(p);
   const when = d == null ? "" : d <= 7 ? `<span class="pill">${d ? `Ends in ${d} day${d > 1 ? "s" : ""}` : "Ends today"}</span>`
     : `<span>Until ${new Date(p.validUntil).toLocaleDateString("en-PH", { month: "short", day: "numeric", year: "numeric" })}</span>`;
+  const off = offerOf(p);
   return `<a class="promo" href="${esc(p.url)}" target="_blank" rel="noopener"><b>${esc(promoTitle(p))}</b>
-    <span class="meta">${extra}<span class="dot" style="background:${BANK_COLOR[p.bank] || "#999"}"></span><span>${esc(p.bank)}${p.cards == "credit+debit" ? " credit &amp; debit" : ""}</span>
+    <span class="meta">${extra}${off ? `<span class="pill offer">${esc(off)}</span>` : ""}<span class="dot" style="background:${BANK_COLOR[p.bank] || "#999"}"></span><span>${esc(p.bank)}${p.cards == "credit+debit" ? " credit &amp; debit" : ""}</span>
     ${ICON[p.category] ? `<span>${ICON[p.category]} ${esc(p.category)}</span>` : ""}${when}${mine ? `<span class="pill good">✓ ${esc(mine)}</span>` : ""}</span></a>`;
 }
 function openPromos(cat) { S.pcat = cat || "All"; save(); go("promos"); }
@@ -498,7 +536,7 @@ function renderNear() {
 const q = new URLSearchParams(location.search);
 if (q.get("cat") && CATS.includes(q.get("cat"))) S.cat = q.get("cat");
 if (q.get("amt")) { setAmtBox(+q.get("amt")); $("slider").value = toSlider(+q.get("amt")); }
-renderCats(); renderQuick(); renderCards(); showGuide(false); compare(false); sizeDock();
+renderCats(); renderQuick(); renderCards(); showGuide(false); applySlider(); compare(false); sizeDock();
 addEventListener("resize", sizeDock);
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 
