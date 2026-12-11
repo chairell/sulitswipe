@@ -268,10 +268,21 @@ function showGuide(force) {
   const installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
   if (!force && (S.guide || installed)) { $("guide").innerHTML = ""; return; }
   if (force && installed) return toast("Sulit Swipe is already on your home screen 🎉");
-  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  $("guide").innerHTML = `<div class="card"><b>📲 Add Sulit Swipe to your home screen</b><p class="small">${ios
-    ? "In Safari, tap the Share button (the square with an arrow), then choose “Add to Home Screen”."
-    : "In Chrome, tap the ⋮ menu, then “Add to Home screen” or “Install app”."}</p><button class="btn plain" onclick="dismissGuide()">Got it</button></div>`;
+  const ua = navigator.userAgent, ios = /iphone|ipad|ipod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 0);
+  // Newer Safari (iOS 26 and later, and the larger iPhones) tucks Share inside a menu instead of the toolbar,
+  // and its spot moves between layouts, so the steps cover both places.
+  const iosV = +((ua.match(/Version\/(\d+)/) || [])[1] || 0), newSafari = iosV >= 26 || iosV == 0;
+  const inApp = ios && !/Safari\//.test(ua);   // in-app browsers (Messenger, Instagram…) can't add to home screen
+  const steps = !ios ? ["Tap the ⋮ menu in Chrome.", "Choose “Add to Home screen” or “Install app”."]
+    : /CriOS|FxiOS|EdgiOS/.test(ua) ? ["Tap the Share button (a square with an arrow) in the address bar or the ⋯ menu.", "Tap <b>Add to Home Screen</b>, then <b>Add</b>."]
+    : inApp ? ["Open this page in Safari first: tap the ⋯ or compass button, then “Open in Safari”.", "Then follow the steps here again."]
+    : newSafari ? ["Tap the <b>⋯</b> button in Safari's address bar (or press and hold the address bar). Share is in that menu. If you see the Share button (a square with an arrow) on screen, tap that instead.",
+        "Tap <b>Share</b>, then scroll down and tap <b>Add to Home Screen</b>. If it's not in the list, tap <b>View More</b>.",
+        "Keep <b>Open as Web App</b> on, then tap <b>Add</b>."]
+    : ["Tap the Share button (a square with an arrow) in Safari's toolbar.", "Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>."];
+  $("guide").innerHTML = `<div class="card"><b>📲 Add Sulit Swipe to your home screen</b>
+    <ol class="small" style="padding-left:20px;margin:8px 0 0">${steps.map(s => `<li style="margin-bottom:6px">${s}</li>`).join("")}</ol>
+    <button class="btn plain" onclick="dismissGuide()">Got it</button></div>`;
   if (force) go("compare");
 }
 function dismissGuide() { S.guide = 1; save(); $("guide").innerHTML = ""; }
@@ -367,7 +378,6 @@ function renderPromoList() {
   list.sort((a, b) => (a.validUntil || "9999").localeCompare(b.validUntil || "9999"));
   let h;
   if (!PROMOS.length) h = `<div class="card empty"><div class="spin"></div><p class="small">Loading promos…</p></div>`;
-  else if (!ownedBanks().size && S.pscope != "all") h = "";
   else if (!list.length) h = `<div class="card empty"><div class="big">🔍</div><h2>No promos found</h2><p class="small">${q ? "Try a shorter name, like “Shopee” or “Starbucks”" : "Try another category"}${S.pscope != "all" && ownedBanks().size ? ", or switch to All banks." : "."}</p></div>`;
   else h = `<div class="card">${list.slice(0, PLIM).map(p => promoRow(p)).join("")}
     ${list.length > PLIM ? `<button class="morebtn" onclick="morePromos()">Show ${Math.min(20, list.length - PLIM)} more of ${list.length - PLIM} ›</button>` : ""}</div>`;
