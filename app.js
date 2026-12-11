@@ -78,7 +78,7 @@ function renderQuick() {
 }
 
 // ── My cards ──
-const BANK_COLOR = { BPI: "#b11116", BDO: "#0033a0", UnionBank: "#f37021", Metrobank: "#1f4eae", Maya: "#00a76f", MariBank: "#ff7a1a", PNB: "#00296b", EastWest: "#6c2d82", RCBC: "#0072bc" };
+const BANK_COLOR = { BPI: "#b11116", BDO: "#0033a0", UnionBank: "#f37021", Metrobank: "#1f4eae", Maya: "#00a76f", MariBank: "#ff7a1a", PNB: "#00296b", EastWest: "#6c2d82", RCBC: "#0072bc", HSBC: "#db0011" };
 const sw = (on, fn, sm) => `<label class="switch ${sm ? "sm" : ""}" onclick="event.stopPropagation()"><input type="checkbox" ${on ? "checked" : ""} onchange="${fn}"><i></i></label>`;
 function cardOptions(c) {
   let h = "";

@@ -259,7 +259,24 @@ const CARDS = [
   { id: "rcbc_zalora", bank: "RCBC", name: "RCBC ZALORA Credit Card", type: "cash",
     rates: { Other: 0 }, merch: { zalora: 0.06 },
     note: "Up to 6% ZALORA cashback online. Other spend earns RCBC points, but the rate isn't published, so it's counted as zero.",
-    src: "https://rcbccredit.com/credit-cards/co-branded-cards" }
+    src: "https://rcbccredit.com/credit-cards/co-branded-cards" }  ,
+  // HSBC — checked 2026-12-11 from hsbc.com.ph product pages and published terms.
+  { id: "hsbc_red", bank: "HSBC", name: "HSBC Red Platinum Mastercard", type: "points", per: 20,
+    mult: { Dining: 4, Shopping: 4, Online: 4, Overseas: 4 },
+    redeem: [{ kind: "cash", val: 0.05, label: "Cash credit (20,000 pts = ₱1,000)" },
+      { kind: "miles", ppm: 10, prog: "Asia Miles" }, { kind: "miles", ppm: 10, prog: "KrisFlyer" }, { kind: "miles", ppm: 10, prog: "PAL Mabuhay Miles" }],
+    capNote: "4x points on up to ₱40,000 of spend a month",
+    note: "4x points on online, dining, shopping and overseas spend. Dining excludes fast food; shopping means department stores and clothing shops. 10,000 points = 1,000 Asia Miles or KrisFlyer miles.",
+    src: "https://www.hsbc.com.ph/credit-cards/products/red-mastercard/" },
+  { id: "hsbc_liveplus", bank: "HSBC", name: "HSBC Live+ Credit Card", type: "cash",
+    rates: { Drugstore: 0, Fuel: 0, Bills: 0, Other: 0.002 }, cap: 1250, capNote: "₱1,250 cashback a month",
+    cond: { label: "I spend ₱10,000+ a month on this card", rates: { Dining: 0.08, Shopping: 0.05, Online: 0.05, Travel: 0.05, Drugstore: 0, Fuel: 0, Bills: 0, Other: 0.002 } },
+    note: "Up to 8% on dining (2% on fast food and delivery apps), 5% on shopping, travel and entertainment, once you spend ₱10,000 in the month. Below that, everything earns 0.2%. Caltex earns a separate 3% rebate. Drugstores, fuel and bills earn nothing.",
+    src: "https://www.hsbc.com.ph/credit-cards/products/liveplus/" },
+  { id: "hsbc_goldcash", bank: "HSBC", name: "HSBC Gold Visa Cash Back", type: "cash",
+    rates: { Dining: 0.05, Fuel: 0, Other: 0.002 }, cap: 1200, capNote: "₱1,200 cashback a month",
+    note: "5% on dining all year. 1% overseas in January, April, May and December, and 1% at department stores from May to August; the rest of the year these earn 0.2%. Gas stations earn nothing.",
+    src: "https://www.hsbc.com.ph/content/dam/hsbc/ph/docs/hsbc-cash-back-credit-card-terms-and-conditions.pdf" }
 ];
 
-const BANKS = ["BPI", "BDO", "UnionBank", "Metrobank", "Maya", "MariBank", "PNB", "EastWest", "RCBC"];
+const BANKS = ["BPI", "BDO", "UnionBank", "Metrobank", "Maya", "MariBank", "PNB", "EastWest", "RCBC", "HSBC"];
