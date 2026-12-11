@@ -11,7 +11,7 @@ try { S = JSON.parse(localStorage[KEY] || "null"); } catch (e) { S = null; }
 if (ED && !S) try {
   const main = JSON.parse(localStorage.kaskas || "null");
   if (main) S = { owned: (main.owned || []).filter(id => CARDS.some(c => c.id == id)), conds: main.conds || {}, picks: main.picks || {},
-    mileVal: main.mileVal, prog: main.prog, guide: main.guide, cat: main.cat, amts: main.amts };
+    mileVal: main.mileVal, prog: main.prog, cat: main.cat, amts: main.amts };   // guide not copied: it installs as its own app
 } catch (e) {}
 if (S) for (const k in S) if (S[k] === undefined) delete S[k];
 S = Object.assign({ owned: [], cat: "Dining", merch: "", amts: [], guide: 0, mileVal: 0.5, prog: "", conds: {}, picks: {} }, S || {});
@@ -53,7 +53,7 @@ function setAmt(a) { setAmtBox(a); $("slider").value = toSlider(a); compare(true
 
 
 // ── Navigation ──
-const TITLES = { compare: ["Sulit Swipe", ED ? `${ED.label} · Which ${ED.bank} card should you swipe?` : "Which card should you swipe?"], promos: ["Promos", ""], cards: ["My cards", "Add the cards in your wallet"], settings: ["Settings", ""] };
+const TITLES = { compare: ["Sulit Swipe", ED ? `Which ${ED.bank} card should you swipe?` : "Which card should you swipe?"], promos: ["Promos", ""], cards: ["My cards", "Add the cards in your wallet"], settings: ["Settings", ""] };
 let tab = "compare";
 function go(t) {
   if (t == tab) { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
@@ -61,6 +61,7 @@ function go(t) {
   for (const v of ["compare", "promos", "cards", "settings"]) { $("v-" + v).classList.toggle("active", v == t); $("t-" + v).classList.toggle("on", v == t); }
   document.body.classList.toggle("c", t == "compare");
   $("title").textContent = TITLES[t][0]; $("title").classList.toggle("brand", t == "compare");
+  if (ED && t == "compare") $("title").insertAdjacentHTML("beforeend", ` <span class="edtag">${ED.bank} EDITION</span>`);
   $("subtitle").textContent = t == "cards" ? `${S.owned.length} card${S.owned.length == 1 ? "" : "s"} in your wallet` : TITLES[t][1];
   if (t == "compare") { compare(false); }
   if (t == "cards") renderCards();
@@ -296,7 +297,7 @@ function shareResult() {
 function showGuide(force) {
   const installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
   if (!force && (S.guide || installed)) { $("guide").innerHTML = ""; return; }
-  if (force && installed) return toast("Sulit Swipe is already on your home screen 🎉");
+  if (force && installed) return toast(`Sulit Swipe${ED ? " " + ED.bank : ""} is already on your home screen 🎉`);
   const ua = navigator.userAgent, ios = /iphone|ipad|ipod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 0);
   // Newer Safari (iOS 26 and later, and the larger iPhones) tucks Share inside a menu instead of the toolbar,
   // and its spot moves between layouts, so the steps cover both places.
@@ -309,7 +310,7 @@ function showGuide(force) {
         "Tap <b>Share</b>, then scroll down and tap <b>Add to Home Screen</b>. If it's not in the list, tap <b>View More</b>.",
         "Keep <b>Open as Web App</b> on, then tap <b>Add</b>."]
     : ["Tap the Share button (a square with an arrow) in Safari's toolbar.", "Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>."];
-  $("guide").innerHTML = `<div class="card"><b>📲 Add Sulit Swipe to your home screen</b>
+  $("guide").innerHTML = `<div class="card"><b>📲 Add Sulit Swipe${ED ? " " + ED.bank : ""} to your home screen</b>${ED ? `<p class="small" style="margin:6px 0 0">It installs as its own app, separate from Sulit Swipe for all banks.</p>` : ""}
     <ol class="small" style="padding-left:20px;margin:8px 0 0">${steps.map(s => `<li style="margin-bottom:6px">${s}</li>`).join("")}</ol>
     <button class="btn plain" onclick="dismissGuide()">Got it</button></div>`;
   if (force) go("compare");

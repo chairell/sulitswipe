@@ -40,6 +40,6 @@ Not modelled in the rankings: limited-time promos (they're listed separately), a
 Plain HTML/JS, no build step. Served with GitHub Pages from `main` / root.
 
 ## Editions
-`bpi/` is the **BPI edition**: the same app showing only BPI cards and promos, with an extra "Other BPI cards for this purchase" section that ranks the BPI cards you don't have. It keeps its own saved wallet (its first run copies the BPI cards from the full app) and installs as its own home-screen app.
+`bpi/` is the **BPI edition**: the same app showing only BPI cards and promos, with an extra "Other BPI cards for this purchase" section that ranks the BPI cards you don't have. It's labelled "BPI EDITION" (text only) in the logo, the opening splash and its own launch screens (`splash/bpi/`, made by `scripts/make-splash.mjs`). It keeps its own saved wallet (its first run copies the BPI cards from the full app) and installs as its own home-screen app, "Sulit BPI", with its own manifest id and scope.
 
 Don't edit `bpi/index.html` by hand: it's generated from `index.html` by `scripts/make-editions.mjs`, which the **Build editions** workflow runs on every push to main. The filtering lives in `app.js` (search for `EDITION`). To add another bank's edition, add it to `EDITIONS` in the script and to `ED` in `app.js`.

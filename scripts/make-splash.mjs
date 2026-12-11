@@ -22,7 +22,8 @@ const icon = await readFile(new URL("icon.svg", root), "utf8");
 // The card mark without its rounded tile, for drawing straight onto the red background.
 const mark = icon.replace(/<rect width="512" height="512"[^>]*\/>/, "");
 
-const page = (dark, w) => `<!doctype html><html><head><style>
+// ed = null for the main app, or { tag, tagline } for a bank edition (adds a text label under the name).
+const page = (dark, w, ed) => `<!doctype html><html><head><style>
   html,body{margin:0;height:100%}
   body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:${w * 0.02}px;
     background:${dark ? "#16111f" : "#ff4d2e"};font-family:"Inter Display","Inter",-apple-system,system-ui,sans-serif;text-align:center}
@@ -30,17 +31,24 @@ const page = (dark, w) => `<!doctype html><html><head><style>
   .art svg{width:100%;height:100%;display:block}
   h1{margin:${w * 0.03}px 0 0;font-size:${Math.min(w * 0.115, 62)}px;font-weight:900;letter-spacing:-.03em;color:${dark ? "#ff4d2e" : "#fff"}}
   p{margin:0;font-size:${Math.min(w * 0.045, 24)}px;font-weight:600;color:${dark ? "#a59cb6" : "rgba(255,255,255,.85)"}}
-  </style></head><body><div class="art">${dark ? icon : mark}</div><h1>Sulit Swipe</h1><p>Which card should you swipe?</p></body></html>`;
+  .ed{margin:-${w * 0.01}px 0 ${w * 0.015}px;font-size:${Math.min(w * 0.04, 21)}px;font-weight:800;letter-spacing:.22em;color:${dark ? "#fff" : "#ffd23f"}}
+  </style></head><body><div class="art">${dark ? icon : mark}</div><h1>Sulit Swipe</h1>${ed ? `<div class="ed">${ed.tag}</div>` : ""}<p>${ed ? ed.tagline : "Which card should you swipe?"}</p></body></html>`;
+
+// Bank editions get their own launch screens in splash/<id>/ (see scripts/make-editions.mjs).
+export const EDITIONS = [{ id: "bpi", tag: "BPI EDITION", tagline: "Which BPI card should you swipe?" }];
 
 await mkdir(new URL("splash/", root), { recursive: true });
 const b = await chromium.launch();
 const links = [];
-for (const [w, h, r, name] of DEVICES) for (const dark of [false, true]) {
+for (const ed of [null, ...EDITIONS]) {
+  if (ed) await mkdir(new URL(`splash/${ed.id}/`, root), { recursive: true });
+  for (const [w, h, r, name] of DEVICES) for (const dark of [false, true]) {
   const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: r });
-  const p = await ctx.newPage(); await p.setContent(page(dark, w)); await p.waitForTimeout(50);
-  const file = `splash/${dark ? "dark" : "light"}-${w * r}x${h * r}.png`;
+  const p = await ctx.newPage(); await p.setContent(page(dark, w, ed)); await p.waitForTimeout(50);
+  const file = `splash/${ed ? ed.id + "/" : ""}${dark ? "dark" : "light"}-${w * r}x${h * r}.png`;
   await p.screenshot({ path: new URL(file, root).pathname }); await ctx.close();
-  links.push(`<link rel="apple-touch-startup-image" media="(device-width: ${w}px) and (device-height: ${h}px) and (-webkit-device-pixel-ratio: ${r}) and (orientation: portrait) and (prefers-color-scheme: ${dark ? "dark" : "light"})" href="${file}"><!-- ${name}${dark ? ", dark" : ""} -->`);
+  if (!ed) links.push(`<link rel="apple-touch-startup-image" media="(device-width: ${w}px) and (device-height: ${h}px) and (-webkit-device-pixel-ratio: ${r}) and (orientation: portrait) and (prefers-color-scheme: ${dark ? "dark" : "light"})" href="${file}"><!-- ${name}${dark ? ", dark" : ""} -->`);
+  }
 }
 // Android maskable icon: the mark inside the central safe-zone circle (80%) on a full-bleed red square.
 { const ctx = await b.newContext({ viewport: { width: 512, height: 512 } }); const p = await ctx.newPage();

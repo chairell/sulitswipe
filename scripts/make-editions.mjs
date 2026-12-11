@@ -5,7 +5,7 @@
 // and edition titles. app.js does the filtering.
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 
-const EDITIONS = [{ id: "bpi", bank: "BPI", name: "Sulit Swipe BPI", short: "Sulit BPI" }];
+const EDITIONS = [{ id: "bpi", bank: "BPI", name: "Sulit Swipe BPI", short: "Sulit BPI", tag: "BPI EDITION" }];
 const root = new URL("..", import.meta.url);
 const html = await readFile(new URL("index.html", root), "utf8");
 const manifest = JSON.parse(await readFile(new URL("manifest.json", root), "utf8"));
@@ -21,13 +21,17 @@ for (const e of EDITIONS) {
   s = swap(s, 'content="Find out which of your credit cards earns the most rewards before you pay."', `content="Find out which of your ${e.bank} credit cards earns the most rewards before you pay, and which ${e.bank} card to get next."`);
   s = swap(s, '<meta property="og:url" content="https://chairell.github.io/sulitswipe/">', `<meta property="og:url" content="https://chairell.github.io/sulitswipe/${e.id}/">`);
   s = swap(s, '<meta name="apple-mobile-web-app-title" content="Sulit Swipe">', `<meta name="apple-mobile-web-app-title" content="${e.short}">`);
-  s = swap(s, '<div class="sub" id="subtitle">Which card should you swipe?</div>', `<div class="sub" id="subtitle">${e.bank} edition · Which ${e.bank} card should you swipe?</div>`);
-  s = swap(s, "<p>Which card should you swipe?</p></div>", `<p>Which ${e.bank} card should you swipe?</p></div>`);
+  s = swap(s, '<h1 id="title" class="brand">Sulit Swipe</h1><div class="sub" id="subtitle">Which card should you swipe?</div>',
+    `<h1 id="title" class="brand">Sulit Swipe <span class="edtag">${e.tag}</span></h1><div class="sub" id="subtitle">Which ${e.bank} card should you swipe?</div>`);
+  s = swap(s, "</h1><p>Which card should you swipe?</p></div>", `</h1><div class="edtag">${e.tag}</div><p>Which ${e.bank} card should you swipe?</p></div>`);
+  s = swap(s, 'href="splash/', `href="splash/${e.id}/`);   // launch screens with the edition label (scripts/make-splash.mjs)
+  s = swap(s, '<div class="lbl">Add Sulit Swipe to your home screen</div>', `<div class="lbl">Add ${e.name} to your home screen<small>Installs as its own app</small></div>`);
   s = swap(s, '<script src="cards.js"></script>', `<script>window.EDITION = "${e.id}";</script>\n<script src="cards.js"></script>`);
   await mkdir(new URL(`${e.id}/`, root), { recursive: true });
   await writeFile(new URL(`${e.id}/index.html`, root), s);
+  // Own id, start page and scope, so it installs as a separate home-screen app from the full Sulit Swipe.
   const m = { ...manifest, name: e.name, short_name: e.short, description: `Which of your ${e.bank} cards earns the most rewards.`,
-    start_url: "./", scope: "./", icons: manifest.icons.map(i => ({ ...i, src: "../" + i.src })) };
+    id: "./", start_url: "./", scope: "./", icons: manifest.icons.map(i => ({ ...i, src: "../" + i.src })) };
   await writeFile(new URL(`${e.id}/manifest.json`, root), JSON.stringify(m, null, 2) + "\n");
   console.log(`Built ${e.id}/index.html and ${e.id}/manifest.json`);
 }

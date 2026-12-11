@@ -225,6 +225,11 @@ body:not(.c) .dock{display:none}
 #splash.out{animation:spClose .45s cubic-bezier(.6,0,.4,1) forwards;pointer-events:none}
 #splash.out .cardg{animation:spFly .4s cubic-bezier(.5,0,.8,.4) forwards}
 .nosplash #splash{display:none}
+/* Bank edition label (text only), in the logo and the splash. Only edition pages include it. */
+.edtag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.16em;color:var(--ink);vertical-align:middle;margin-left:8px;position:relative;top:-4px}
+#splash .edtag{display:block;margin:-1vw 0 1.5vw;font-size:min(4vw,21px);letter-spacing:.22em;color:#ffd23f;top:0;animation:spEd .4s ease .5s both}
+@media (prefers-color-scheme: dark){#splash .edtag{color:#fff}}
+@keyframes spEd{from{opacity:0;letter-spacing:.6em}to{opacity:1;letter-spacing:.22em}}
 @media (prefers-color-scheme: dark){#splash{background:#16111f}#splash .tile{display:inline}#splash .art{width:min(42vw,260px);height:min(42vw,260px)}
   #splash h1{color:#ff4d2e}#splash p{color:#a59cb6}}
 @media (prefers-reduced-motion: reduce){#splash *,#splash.out .cardg{animation:none!important}#splash .spark,#splash .ring{display:none}
