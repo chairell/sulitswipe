@@ -17,6 +17,7 @@ Live: https://chairell.github.io/sulitswipe/
 - **Promos**: active promos from your banks for the category you picked, with an "ends in N days" flag. Refreshed daily (see below).
 - **Promos tab**: every live promo, for your banks or all banks. **Near you** uses your location once, only when you tap it, to look up named shops and restaurants within 1 km on OpenStreetMap (Overpass API) and match them to promo titles, closest first. Below that, browse by category (with counts and an "Ending soon" chip) or search a shop. Metrobank promos show a tick when one of your cards qualifies.
 - **Cheat sheet**, recent amounts, sharing, an Add to Home Screen guide, and offline support.
+- **Opening splash**: each time the app opens, a one-second branded splash (matching the launch screen) swipes the card in and fades to the app. Tap to skip; reloads in the same session skip it; it respects Reduce Motion.
 - **Launch screens**: opening from the home screen shows a branded splash (red, or dark in dark mode) instead of a blank screen, on 13 iPhone and 6 iPad sizes; Android uses the red background and a maskable icon from `manifest.json`. To change the design, edit and run `node scripts/make-splash.mjs` (needs Playwright); it rewrites `splash/` and `icon-maskable-512.png` and writes the `<link>` tags to `splash/links.html` for `index.html`.
 
 ## Card data

@@ -470,3 +470,9 @@ if (q.get("amt")) { setAmtBox(+q.get("amt")); $("slider").value = toSlider(+q.ge
 renderCats(); renderQuick(); renderCards(); showGuide(false); compare(false); sizeDock();
 addEventListener("resize", sizeDock);
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+
+// ── Opening splash ── shown once per launch (a reload in the same session skips it), at least ~1 s so the
+// swipe finishes, then fades. CSS also hides it after 3 s in case this script never runs.
+function hideSplash() { const el = $("splash"); if (!el || el.classList.contains("out")) return; el.classList.add("out"); setTimeout(() => el.remove(), 400); }
+if (document.documentElement.classList.contains("nosplash")) $("splash")?.remove();
+else setTimeout(hideSplash, Math.max(0, 1100 - performance.now()));
