@@ -1,6 +1,7 @@
 // Offline support: cache the app shell so it works at the counter even with weak signal.
-const CACHE = "sulitswipe-v5";
-const FILES = ["./", "index.html", "app.js", "cards.js", "promos.json", "manifest.json", "icon.svg", "icon-192.png", "icon-512.png"];
+const CACHE = "sulitswipe-v6";
+// Promos aren't pre-cached (they're large and change daily); the bank files you load are cached as you use them.
+const FILES = ["./", "index.html", "app.js", "cards.js", "manifest.json", "icon.svg", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))));
 self.addEventListener("activate", e => e.waitUntil(
   caches.keys().then(ks => Promise.all(ks.filter(k => k != CACHE).map(k => caches.delete(k))))));

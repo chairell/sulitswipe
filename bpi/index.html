@@ -64,6 +64,7 @@
 @media (prefers-color-scheme: dark){:root{--ink:#f4f1f8;--bg:#0f0b16;--surface:#1c1626;--mut:#a59cb6;--line:#2c2438;--fill:#2a2236;
   --good:#4ade80;--goodbg:#12301f;--warn:#fb923c;--warnbg:#3a1d0c;--bar:rgba(22,17,31,.96)}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
 html,body{background:var(--bg)}
 body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;margin:0;color:var(--ink);
   -webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
@@ -139,6 +140,14 @@ details.allp summary{font-weight:700;font-size:15px;color:var(--hot);min-height:
 @keyframes sp{to{transform:rotate(360deg)}}
 
 
+.ic{width:1.15em;height:1.15em;vertical-align:-.2em;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.chip .ic{margin-right:2px}
+.shoprow{padding:0 16px 8px}
+.shopbox{display:flex;align-items:center;gap:8px;height:40px;padding:0 6px 0 12px;border-radius:12px;background:var(--fill)}
+.shopbox svg{width:17px;height:17px;flex:none;stroke:var(--mut);fill:none;stroke-width:2;stroke-linecap:round}
+.shopbox input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:16px}
+.shopx{flex:none;width:30px;height:30px;border-radius:50%;color:var(--mut);font-size:14px}
+#shopSug .chip{background:var(--surface);border:1.5px solid var(--hot);color:var(--ink)}
 /* UX pass: softer badge for weak results, small share link, hint line, offer pills, slider toggle */
 .badge.soft{background:var(--fill);color:var(--ink)}
 .hint{font-size:14px;margin:10px 0 0;padding:9px 11px;border-radius:10px;background:var(--goodbg);color:var(--ink)}.hint a{font-weight:700;text-decoration:none}
@@ -217,7 +226,8 @@ body:not(.c) .dock{display:none}
 /* Opening splash. Starts exactly like the launch screen, then: the card winds up and swipes across the
    terminal with streaking speed lines, lands with a "ka-ching" (spark burst + ring), the name pops, and the
    splash closes in a circle into the card. About 1.3 s; tap to skip; still frames only with Reduce Motion. */
-#splash{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+/* --sp scales every splash timing: 1 on the first ever open, faster on later opens (html.quick). */
+#splash{--sp:1;position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
   background:#ff4d2e;color:#fff;clip-path:circle(150% at 50% 42%);animation:spAuto .35s ease 3s forwards;overflow:hidden}
 #splash .art{width:min(52vw,320px);height:min(52vw,320px)}#splash .art svg{width:100%;height:100%;display:block;overflow:visible}
 #splash .tile{display:none}
@@ -225,20 +235,21 @@ body:not(.c) .dock{display:none}
 #splash h1 span{display:inline-block}
 #splash p{margin:2vw 0 0;font-size:min(4.5vw,24px);font-weight:600;color:rgba(255,255,255,.85)}
 #splash svg *{transform-box:fill-box;transform-origin:center}
-#splash .cardg{animation:spSwipe .62s cubic-bezier(.5,0,.2,1) .12s both}
-#splash .ln{transform-origin:right center;animation:spStreak .62s ease-out .12s both}
-#splash .ln2{animation-delay:.17s}#splash .ln3{animation-delay:.22s}
-#splash .spark{opacity:0;animation:spSpark .5s ease-out .62s both}
-#splash .s2{animation-delay:.66s}#splash .s3{animation-delay:.7s}#splash .s4{animation-delay:.64s}#splash .s5{animation-delay:.68s}
-#splash .ring{opacity:0;animation:spRing .55s ease-out .6s both}
-#splash h1 span{animation:spPop .42s cubic-bezier(.3,1.6,.5,1) both}
-#splash p{animation:spShine 1s ease .55s both;background:linear-gradient(100deg,currentColor 44%,#ffd23f 50%,currentColor 56%) 100% 0/300% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-#splash.out{animation:spClose .45s cubic-bezier(.6,0,.4,1) forwards;pointer-events:none}
-#splash.out .cardg{animation:spFly .4s cubic-bezier(.5,0,.8,.4) forwards}
+#splash .cardg{animation:spSwipe calc(var(--sp) * .62s) cubic-bezier(.5,0,.2,1) calc(var(--sp) * .12s) both}
+#splash .ln{transform-origin:right center;animation:spStreak calc(var(--sp) * .62s) ease-out calc(var(--sp) * .12s) both}
+#splash .ln2{animation-delay:calc(var(--sp) * .17s)}#splash .ln3{animation-delay:calc(var(--sp) * .22s)}
+#splash .spark{opacity:0;animation:spSpark calc(var(--sp) * .5s) ease-out calc(var(--sp) * .62s) both}
+#splash .s2{animation-delay:calc(var(--sp) * .66s)}#splash .s3{animation-delay:calc(var(--sp) * .7s)}#splash .s4{animation-delay:calc(var(--sp) * .64s)}#splash .s5{animation-delay:calc(var(--sp) * .68s)}
+#splash .ring{opacity:0;animation:spRing calc(var(--sp) * .55s) ease-out calc(var(--sp) * .6s) both}
+#splash h1 span{animation:spPop calc(var(--sp) * .42s) cubic-bezier(.3,1.6,.5,1) both}
+#splash p{animation:spShine calc(var(--sp) * 1s) ease calc(var(--sp) * .55s) both;background:linear-gradient(100deg,currentColor 44%,#ffd23f 50%,currentColor 56%) 100% 0/300% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+#splash.out{animation:spClose calc(var(--sp) * .45s) cubic-bezier(.6,0,.4,1) forwards;pointer-events:none}
+#splash.out .cardg{animation:spFly calc(var(--sp) * .4s) cubic-bezier(.5,0,.8,.4) forwards}
 .nosplash #splash{display:none}
+.quick #splash{--sp:.55}
 /* Bank edition label (text only), in the logo and the splash. Only edition pages include it. */
 .edtag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.16em;color:var(--ink);vertical-align:middle;margin-left:8px;position:relative;top:-4px}
-#splash .edtag{display:block;margin:-1vw 0 1.5vw;font-size:min(4vw,21px);letter-spacing:.22em;color:#ffd23f;top:0;animation:spEd .4s ease .5s both}
+#splash .edtag{display:block;margin:-1vw 0 1.5vw;font-size:min(4vw,21px);letter-spacing:.22em;color:#ffd23f;top:0;animation:spEd calc(var(--sp) * .4s) ease calc(var(--sp) * .5s) both}
 @media (prefers-color-scheme: dark){#splash .edtag{color:#fff}}
 @keyframes spEd{from{opacity:0;letter-spacing:.6em}to{opacity:1;letter-spacing:.22em}}
 @media (prefers-color-scheme: dark){#splash{background:#16111f}#splash .tile{display:inline}#splash .art{width:min(42vw,260px);height:min(42vw,260px)}
@@ -255,9 +266,9 @@ body:not(.c) .dock{display:none}
 @keyframes spFly{to{transform:translateX(160%) rotate(12deg);opacity:0}}
 @keyframes spAuto{to{opacity:0;visibility:hidden}}
 </style>
-<script>try{if(sessionStorage.ssSplash)document.documentElement.classList.add("nosplash");sessionStorage.ssSplash=1}catch(e){}</script>
+<script>try{var h=document.documentElement.classList;if(sessionStorage.ssSplash)h.add("nosplash");else if(localStorage.ssSeen)h.add("quick");sessionStorage.ssSplash=1;localStorage.ssSeen=1}catch(e){}</script>
 </head><body class="c">
-<div id="splash" aria-hidden="true" onclick="hideSplash()"><div class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true"><rect class="tile" width="512" height="512" rx="112" fill="#ff4d2e"/><g class="lines" stroke-linecap="round" stroke-width="22"><path class="ln" d="M70 214h80" stroke="#ffd23f"/><path class="ln ln2" d="M48 262h96" stroke="#fff" opacity=".85"/><path class="ln ln3" d="M78 310h66" stroke="#ffd23f"/></g><g class="cardg"><g transform="rotate(-10 300 262)"><rect x="168" y="152" width="280" height="190" rx="26" fill="#fff"/><rect x="168" y="194" width="280" height="38" fill="#1b1230"/><rect x="196" y="276" width="86" height="28" rx="8" fill="#ffd23f"/></g></g><circle class="ring" cx="308" cy="247" r="170" fill="none" stroke="#ffd23f" stroke-width="10"/><path class="spark s1" d="M462 90Q462 120 492 120Q462 120 462 150Q462 120 432 120Q462 120 462 90Z" fill="#ffd23f"/><path class="spark s2" d="M500 192Q500 210 518 210Q500 210 500 228Q500 210 482 210Q500 210 500 192Z" fill="#ffd23f"/><path class="spark s3" d="M420 54Q420 70 436 70Q420 70 420 86Q420 70 404 70Q420 70 420 54Z" fill="#ffd23f"/><path class="spark s4" d="M190 100Q190 120 210 120Q190 120 190 140Q190 120 170 120Q190 120 190 100Z" fill="#ffd23f"/><path class="spark s5" d="M470 308Q470 330 492 330Q470 330 470 352Q470 330 448 330Q470 330 470 308Z" fill="#ffd23f"/></svg></div><h1><span style="animation-delay:0.60s">S</span><span style="animation-delay:0.63s">u</span><span style="animation-delay:0.66s">l</span><span style="animation-delay:0.69s">i</span><span style="animation-delay:0.72s">t</span><span style="animation-delay:0.75s">&nbsp;</span><span style="animation-delay:0.78s">S</span><span style="animation-delay:0.81s">w</span><span style="animation-delay:0.84s">i</span><span style="animation-delay:0.87s">p</span><span style="animation-delay:0.90s">e</span></h1><div class="edtag">BPI EDITION</div><p>Which BPI card should you swipe?</p></div>
+<div id="splash" aria-hidden="true" onclick="hideSplash()"><div class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true"><rect class="tile" width="512" height="512" rx="112" fill="#ff4d2e"/><g class="lines" stroke-linecap="round" stroke-width="22"><path class="ln" d="M70 214h80" stroke="#ffd23f"/><path class="ln ln2" d="M48 262h96" stroke="#fff" opacity=".85"/><path class="ln ln3" d="M78 310h66" stroke="#ffd23f"/></g><g class="cardg"><g transform="rotate(-10 300 262)"><rect x="168" y="152" width="280" height="190" rx="26" fill="#fff"/><rect x="168" y="194" width="280" height="38" fill="#1b1230"/><rect x="196" y="276" width="86" height="28" rx="8" fill="#ffd23f"/></g></g><circle class="ring" cx="308" cy="247" r="170" fill="none" stroke="#ffd23f" stroke-width="10"/><path class="spark s1" d="M462 90Q462 120 492 120Q462 120 462 150Q462 120 432 120Q462 120 462 90Z" fill="#ffd23f"/><path class="spark s2" d="M500 192Q500 210 518 210Q500 210 500 228Q500 210 482 210Q500 210 500 192Z" fill="#ffd23f"/><path class="spark s3" d="M420 54Q420 70 436 70Q420 70 420 86Q420 70 404 70Q420 70 420 54Z" fill="#ffd23f"/><path class="spark s4" d="M190 100Q190 120 210 120Q190 120 190 140Q190 120 170 120Q190 120 190 100Z" fill="#ffd23f"/><path class="spark s5" d="M470 308Q470 330 492 330Q470 330 470 352Q470 330 448 330Q470 330 470 308Z" fill="#ffd23f"/></svg></div><h1><span style="animation-delay:calc(var(--sp) * 0.60s)">S</span><span style="animation-delay:calc(var(--sp) * 0.63s)">u</span><span style="animation-delay:calc(var(--sp) * 0.66s)">l</span><span style="animation-delay:calc(var(--sp) * 0.69s)">i</span><span style="animation-delay:calc(var(--sp) * 0.72s)">t</span><span style="animation-delay:calc(var(--sp) * 0.75s)">&nbsp;</span><span style="animation-delay:calc(var(--sp) * 0.78s)">S</span><span style="animation-delay:calc(var(--sp) * 0.81s)">w</span><span style="animation-delay:calc(var(--sp) * 0.84s)">i</span><span style="animation-delay:calc(var(--sp) * 0.87s)">p</span><span style="animation-delay:calc(var(--sp) * 0.90s)">e</span></h1><div class="edtag">BPI EDITION</div><p>Which BPI card should you swipe?</p></div>
 
 <header class="top"><h1 id="title" class="brand">Sulit Swipe <span class="edtag">BPI EDITION</span></h1><div class="sub" id="subtitle">Which BPI card should you swipe?</div></header>
 
@@ -308,6 +319,11 @@ body:not(.c) .dock{display:none}
 </main>
 
 <div class="dock" id="dock"><div class="dock-in">
+  <div class="shoprow"><label class="shopbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input id="shop" type="text" placeholder="Where are you paying? (optional)" autocomplete="off" autocapitalize="words" enterkeyhint="next"
+      oninput="shopTyped()" onkeydown="if(event.key=='Enter'){shopDone();this.blur()}" onblur="setTimeout(shopDone,150)" aria-label="Shop or merchant">
+    <button id="shopClear" class="shopx" onclick="clearShop()" aria-label="Clear shop" hidden>✕</button></label></div>
+  <div class="hscroll" id="shopSug" hidden></div>
   <div class="hscroll" id="cats"></div>
   <div class="amtrow">
     <label class="amtbox"><span>₱</span><input id="amt" type="text" inputmode="decimal" autocomplete="off" placeholder="0" oninput="amtTyped()" onchange="compare(true)" enterkeyhint="done"></label>

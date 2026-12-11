@@ -10,7 +10,7 @@ BPI edition: https://chairell.github.io/sulitswipe/bpi/ (BPI cards and promos on
 ## What it does
 - **Four tabs**: Compare, Promos, My cards and Settings, with a bottom tab bar, dark mode and native-style touch behaviour.
 - **My cards**: a searchable list with a switch for each card. Your cards are saved on your phone and stay on next time.
-- **Checkout check**: type the shop or pick a category, enter the amount, and your cards are ranked by value.
+- **Checkout check**: type where you're paying ("Where are you paying?" suggests known shops and sets the category and any shop bonus, e.g. Landers, Shopee, Cebu Pacific) or pick a category, enter the amount, and your cards are ranked by value. Promos at that shop come first.
 - **Earn → Conversion → Redemption**: each card shows how many points, miles or pesos you earn, how they convert, and what they're worth, with the % back.
 - **Merchant bonuses**: Landers, Robinsons, Puregold, Cebu Pacific, PAL, Singapore Airlines, Petron, Shell, Meralco and Shopee are recognised.
 - **Spend conditions**: cards like Metrobank Cashback and UnionBank Cash Back only pay their top rate after a minimum spend. Tick the condition in My cards if you usually meet it.
@@ -19,7 +19,7 @@ BPI edition: https://chairell.github.io/sulitswipe/bpi/ (BPI cards and promos on
 - **Promos tab**: every live promo, for your banks or all banks. **Near you** uses your location once, only when you tap it, to look up named shops and restaurants within 1 km on OpenStreetMap (Overpass API) and match them to promo titles, closest first. Below that, browse by category (with counts and an "Ending soon" chip) or search a shop. Metrobank promos show a tick when one of your cards qualifies.
 - **Cheat sheet** (shown with 2+ cards; in the BPI edition it covers every BPI card and ticks the ones you have), recent amounts, sharing, an Add to Home Screen guide, and offline support.
 - **Honest results**: the top card gets "USE THIS ONE 🔥" only at 1% back or more; below that it's "Best of your cards", with a pointer to a better card (BPI edition) or the promos. Promos show their stated discount or cashback as a pill. The amount slider is hidden by default (button next to the recent amounts).
-- **Opening splash**: each time the app opens, a ~1.3-second animated splash picks up from the launch screen: the card swipes across with streaking speed lines, lands with a spark burst and ring, the name pops, and the splash closes in a circle into the app. Tap to skip; reloads in the same session skip it; it respects Reduce Motion.
+- **Opening splash**: the first time the app is opened, a ~1.3-second animated splash (later opens play it at about 0.7 s) picks up from the launch screen: the card swipes across with streaking speed lines, lands with a spark burst and ring, the name pops, and the splash closes in a circle into the app. Tap to skip; reloads in the same session skip it; it respects Reduce Motion.
 - **Launch screens**: opening from the home screen shows a branded splash (red, or dark in dark mode) instead of a blank screen, on 13 iPhone and 6 iPad sizes; Android uses the red background and a maskable icon from `manifest.json`. To change the design, edit and run `node scripts/make-splash.mjs` (needs Playwright); it rewrites `splash/` and `icon-maskable-512.png` and writes the `<link>` tags to `splash/links.html` for `index.html`.
 
 ## Card data
@@ -28,7 +28,7 @@ BPI edition: https://chairell.github.io/sulitswipe/bpi/ (BPI cards and promos on
 Not modelled in the rankings: limited-time promos (they're listed separately), annual caps beyond a simple per-cycle limit, and cards with no published earn rate (for example PNB Ze-Lo). Rates change often, so verify before relying on a ranking.
 
 ## Promos
-`promos.json` is updated every day at 5:17 AM Manila time by the **Update promos** GitHub Action (`.github/workflows/promos.yml`). It runs `scripts/fetch-promos.mjs`, which reads each bank's promo pages, drops expired promos and commits the file if anything changed. You can also run it any time from the Actions tab with **Run workflow**.
+`promos.json` (and its per-bank split in `promos/`, which is what the app loads: only your banks' files, after the first result shows) is updated every day at 5:17 AM Manila time by the **Update promos** GitHub Action (`.github/workflows/promos.yml`). It runs `scripts/fetch-promos.mjs`, which reads each bank's promo pages, drops expired promos and commits the file if anything changed. You can also run it any time from the Actions tab with **Run workflow**.
 
 - **Covered:** BPI (its "Load more" JSON feed), Metrobank (from the structured data embedded in its page, including which cards qualify), RCBC, EastWest (all pages), Maya (featured credit card deals) and HSBC (offers.hsbc.com.ph's JSON feeds, with exact end dates and branch locations; Premier-only offers skipped). HSBC branch locations let "Near you" match by real distance.
 - **Not covered:** BDO (its deals app loads promos through a login-gated API), PNB and UnionBank (their sites refuse automated requests), and MariBank (no promo page).

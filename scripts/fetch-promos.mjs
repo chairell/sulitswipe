@@ -5,6 +5,7 @@
 // and the run exits with code 1 so the scheduled job flags it, after promos.json is still written.
 import { readFile, writeFile } from "node:fs/promises";
 import { categorize, todayPH } from "./lib.mjs";
+import { splitPromos } from "./split-promos.mjs";
 import * as bpi from "./sources/bpi.mjs";
 import * as rcbc from "./sources/rcbc.mjs";
 import * as eastwest from "./sources/eastwest.mjs";
@@ -64,5 +65,6 @@ const same = JSON.stringify({ ...prev, updated: 0 }) == JSON.stringify({ ...next
 // One promo per line keeps the file small and the daily diffs readable.
 const text = `{"updated":${JSON.stringify(today)},"sources":${JSON.stringify(status)},"promos":[\n${promos.map(p => JSON.stringify(p)).join(",\n")}\n]}\n`;
 if (!same) await writeFile(OUT, text);
+await splitPromos();   // promos/<bank>.json + promos/index.json, which is what the app loads
 console.log(same ? "No changes." : `Wrote ${promos.length} promos.`);
 process.exit(failed ? 1 : 0);

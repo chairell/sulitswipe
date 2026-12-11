@@ -18,7 +18,7 @@ S = Object.assign({ owned: [], cat: "Dining", merch: "", amts: [], guide: 0, mil
 S.picks = S.picks || {};
 S.owned = S.owned.filter(id => CARDS.some(c => c.id == id));   // drop cards from older versions
 if (!CATS.includes(S.cat)) S.cat = "Dining";
-S.merch = "";   // shop input removed for now; merchant bonuses stay in the data for later
+S.merch = ""; S.shop = "";   // the shop is per purchase, so it starts empty each time the app opens
 
 const $ = id => document.getElementById(id);
 const save = () => { try { localStorage[KEY] = JSON.stringify(S); } catch (e) {} };
@@ -90,8 +90,74 @@ function toast(t, label, fn) {
 }
 
 // ── Compare dock ──
-const ICON = { Dining: "🍽️", Groceries: "🛒", Drugstore: "💊", Fuel: "⛽", Shopping: "🛍️", Online: "📦", Transport: "🚕", Travel: "✈️", Overseas: "🌏", Bills: "🧾", Other: "💳" };
+// Category icons: simple line drawings (same style as the tab bar) instead of emoji, which look different on every phone.
+const ICON_PATHS = {
+  Dining: "M7 3v7M4.5 3v4.5a2.5 2.5 0 0 0 5 0V3M7 10v11M17.5 21V3c-2.2 1.4-3.3 4-3.3 7.5 0 1.5.9 2.5 2.2 2.5h1.1",
+  Groceries: "M3 4h2.2l2.3 10.2c.1.5.5.8 1 .8h8.9c.5 0 .9-.3 1-.8L20.3 7H6.2M9.5 20h.01M17 20h.01",
+  Drugstore: "M4.9 13.4l8.5-8.5a4.2 4.2 0 0 1 6 6l-8.5 8.5a4.2 4.2 0 0 1-6-6zM9.2 9.2l5.6 5.6",
+  Fuel: "M4.5 21V5.5c0-1.1.9-2 2-2h5.5c1.1 0 2 .9 2 2V21M3 21h12.5M4.5 10.5H14M14 9l3 3v5.3a1.5 1.5 0 0 0 3 0V9.5L17 6.5",
+  Shopping: "M5.5 8h13l-1 13h-11zM9 8V6.5a3 3 0 0 1 6 0V8",
+  Online: "M3.5 7.2L12 3.5l8.5 3.7v9.6L12 20.5l-8.5-3.7zM3.5 7.2L12 11l8.5-3.8M12 11v9.5",
+  Transport: "M4 17v-5l2.1-5.2c.3-.8 1-1.3 1.9-1.3h8c.9 0 1.6.5 1.9 1.3L20 12v5zM4 12h16M7 17v2.5M17 17v2.5M7.5 14.5h.01M16.5 14.5h.01",
+  Travel: "M21.5 2.5L10.5 13.5M21.5 2.5l-7 19-4-8-8-4z",
+  Overseas: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.4 2.5 3.6 5.5 3.6 9s-1.2 6.5-3.6 9c-2.4-2.5-3.6-5.5-3.6-9S9.6 5.5 12 3z",
+  Bills: "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3",
+  Other: "M2.5 7.5A2.5 2.5 0 0 1 5 5h14a2.5 2.5 0 0 1 2.5 2.5v9A2.5 2.5 0 0 1 19 19H5a2.5 2.5 0 0 1-2.5-2.5zM2.5 9.5h19M6 15h4"
+};
+const ICON = Object.fromEntries(Object.entries(ICON_PATHS).map(([k, d]) => [k, `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`]));
 function setCat(c) { S.cat = c; save(); renderCats(); compare(false); }
+
+// ── Where are you paying? ── Typing a shop picks its category and applies any card bonus at that shop
+// (e.g. Landers, Shopee, Petron), and its promos come first. Unknown shops still filter the promos by name.
+const SHOP_LABEL = { sm: "SM", sandr: "S&R", "711": "7-Eleven", mcdo: "McDonald's", mcdonalds: "McDonald's", grabfood: "GrabFood",
+  foodpanda: "foodpanda", pldt: "PLDT", lrt: "LRT", mrt: "MRT", easytrip: "Easytrip", autosweep: "Autosweep", airasia: "AirAsia",
+  manilawater: "Manila Water", seaoil: "Seaoil", cleanfuel: "Cleanfuel", tiktok: "TikTok Shop", booking: "Booking.com", savemore: "SaveMore",
+  southstar: "Southstar Drug", rustans: "Rustan's", shopwise: "Shopwise", marketplace: "Robinsons Marketplace", easymart: "Robinsons Easymart",
+  alfamart: "Alfamart", grab: "Grab", angkas: "Angkas", joyride: "JoyRide", agoda: "Agoda", globe: "Globe", smart: "Smart", converge: "Converge",
+  maynilad: "Maynilad", mercury: "Mercury Drug", watsons: "Watsons", caltex: "Caltex", lazada: "Lazada", uniqlo: "Uniqlo", ayala: "Ayala Malls",
+  jollibee: "Jollibee", chowking: "Chowking", starbucks: "Starbucks" };
+const nkey = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/&/g, "and").replace(/[^a-z0-9]/g, "");
+const SHOPS = (() => {
+  const out = new Map();   // label -> { label, merch, cat, keys }
+  const add = (label, merch, cat, key) => { const x = out.get(label) || { label, merch, cat, keys: [] }; x.keys.push(key, nkey(label)); out.set(label, x); };
+  for (const [k, m] of Object.entries(MERCHANTS)) add(m.name, k, m.cat, k);
+  for (const [w, v] of Object.entries(MERCH_WORDS)) {
+    if (w == "move") continue;   // too ambiguous
+    if (MERCHANTS[v]) add(MERCHANTS[v].name, v, MERCHANTS[v].cat, w);
+    else if (CATS.includes(v)) add(SHOP_LABEL[w] || w.replace(/^./, ch => ch.toUpperCase()), "", v, w);
+  }
+  return [...out.values()];
+})();
+function shopMatches(q) {
+  const k = nkey(q); if (!k) return [];
+  return SHOPS.map(s => ({ s, r: s.keys.some(x => x == k) ? 0 : s.keys.some(x => x.startsWith(k)) ? 1 : s.keys.some(x => x.includes(k)) ? 2 : 9 }))
+    .filter(x => x.r < 9).sort((a, b) => a.r - b.r || a.s.label.localeCompare(b.s.label)).slice(0, 8).map(x => x.s);
+}
+function shopTyped() {
+  const v = $("shop").value; $("shopClear").hidden = !v;
+  const m = shopMatches(v);
+  // Free text counts too (filters promos by name); a known shop also sets the category and bonus once picked.
+  S.shop = v.trim(); S.merch = "";
+  $("shopSug").innerHTML = m.map((x, i) => `<button class="chip" onmousedown="event.preventDefault()" onclick="pickShop(${SHOPS.indexOf(x)})">${ICON[x.cat] || ""} ${esc(x.label)}</button>`).join("");
+  $("shopSug").hidden = !m.length; $("cats").hidden = !!m.length;
+  sizeDock(); compare(false);
+}
+function pickShop(i) {
+  const x = SHOPS[i];
+  S.shop = x.label; S.merch = x.merch; $("shop").value = x.label; $("shopClear").hidden = false;
+  $("shopSug").hidden = true; $("cats").hidden = false;
+  setCat(x.cat); sizeDock();
+  if (!getAmt()) $("amt").focus();
+}
+function shopDone() {   // Enter or leaving the field: take an exact match if there is one
+  const m = shopMatches($("shop").value);
+  if (m.length && m[0].keys.includes(nkey($("shop").value))) pickShop(SHOPS.indexOf(m[0]));
+  else { $("shopSug").hidden = true; $("cats").hidden = false; sizeDock(); }
+}
+function clearShop() {
+  S.shop = ""; S.merch = ""; $("shop").value = ""; $("shopClear").hidden = true;
+  $("shopSug").hidden = true; $("cats").hidden = false; sizeDock(); compare(false); $("shop").focus();
+}
 function renderCats() {
   $("cats").innerHTML = CATS.map(c => `<button class="chip ${c == S.cat ? "on" : ""}" onclick="setCat('${c}')">${ICON[c] || ""} ${c}</button>`).join("");
   centreChip($("cats"));
@@ -142,7 +208,7 @@ function renderCards() {
 }
 function addCard(id) {
   if (!S.owned.includes(id)) S.owned = [...S.owned, id];
-  save(); renderCards();
+  save(); renderCards(); ensurePromos();
   toast(`${CARDS.find(c => c.id == id).name} added to your wallet`);
 }
 function removeCard(id) {
@@ -264,7 +330,7 @@ function compare(final) {
   let h = `<div class="card win hero">
     ${w.value / a >= GOOD ? `<span class="badge">USE THIS ONE 🔥</span>` : `<span class="badge soft">BEST OF YOUR CARDS</span>`}
     <div class="bank">${esc(w.c.bank)}</div><div class="hname">${esc(w.c.name)}</div>
-    <div class="hval">${pesoHero(w.value)} <span>back</span></div><div class="hpct">${pct1(w.value, a)} on ${peso0(a)} · ${ICON[S.cat] || ""} ${esc(S.cat)}</div>
+    <div class="hval">${pesoHero(w.value)} <span>back</span></div><div class="hpct">${pct1(w.value, a)} on ${peso0(a)} · ${ICON[S.cat] || ""} ${S.shop ? `${esc(S.shop)} <span class="small">(${esc(S.cat)})</span>` : esc(S.cat)}</div>
     ${hint(w, a)}
     ${badgeHtml(w)}
     <details class="how" ${open ? "open" : ""}><summary>How is this calculated?</summary>${breakdown(w, a)}</details>
@@ -359,21 +425,50 @@ const promoTitle = p => !p.title || GENERIC.test(p.title.trim())
 function renderPromos() {
   const el = $("promos"), banks = new Set(CARDS.filter(c => S.owned.includes(c.id)).map(c => c.bank)), t = todayPH();
   const live = PROMOS.filter(p => banks.has(p.bank) && (!p.validUntil || p.validUntil >= t));
-  const here = live.filter(p => p.category == S.cat);
+  // Promos at the shop you typed come first, then the category's.
+  const at = S.shop ? live.filter(p => norm(promoTitle(p)).includes(norm(S.shop))) : [];
+  const here = [...at, ...live.filter(p => p.category == S.cat && !at.includes(p))];
   if (!live.length) { el.innerHTML = ""; return; }
   // Just the top 3 here: promos with a stated discount or cashback first, then ending soonest. The rest live in the Promos tab.
-  const top = [...here].sort((x, y) => (!!offerOf(y) - !!offerOf(x)) || (x.validUntil || "9999").localeCompare(y.validUntil || "9999")).slice(0, 3);
+  const top = [...here].sort((x, y) => (at.includes(y) - at.includes(x)) || (!!offerOf(y) - !!offerOf(x)) || (x.validUntil || "9999").localeCompare(y.validUntil || "9999")).slice(0, 3);
   el.innerHTML = `<div class="sect">🎁 Promos for your cards</div><div class="card">
-    ${here.length ? `<p class="small" style="margin-top:0">These can beat the points above, so check the terms.</p>${top.map(p => promoRow(p)).join("")}`
+    ${here.length ? `<p class="small" style="margin-top:0">${at.length ? `<b>${at.length} at ${esc(S.shop)}.</b> ` : S.shop ? `None at ${esc(S.shop)}; here are ${esc(S.cat.toLowerCase())} promos. ` : ""}These can beat the points above, so check the terms.</p>${top.map(p => promoRow(p)).join("")}`
       : `<p class="small" style="margin:0">No ${esc(S.cat.toLowerCase())} promos from your banks right now.</p>`}
     <button class="morebtn" style="text-align:left;padding:0" onclick="openPromos('${S.cat}')">${here.length > 3 ? `See all ${here.length} ${esc(S.cat.toLowerCase())} promos ›` : "See all promos and what's near you ›"}</button></div>`;
 }
 let PROMOS_UPDATED = "";
-fetch("promos.json").then(r => r.json()).then(d => {
-  PROMOS = (d.promos || []).filter(p => !ED || p.bank == ED.bank);
-  PROMOS_UPDATED = d.updated ? new Date(d.updated).toLocaleDateString("en-PH", { month: "short", day: "numeric" }) : "";
+// ── Promo data ── promos/index.json lists one file per bank; only the banks needed right now are downloaded
+// (your banks, or the edition's bank), after the first result is on screen. Other banks load when you switch to
+// All banks. If the split files can't be read, the single promos.json is the fallback.
+let PROMO_INDEX = null, PROMO_ALL = false;
+const PROMO_FILES = {};   // bank -> promise of its promos
+const getJSON = u => fetch(u).then(r => { if (!r.ok) throw new Error(u + " " + r.status); return r.json(); });
+const fmtUpdated = d => d ? new Date(d).toLocaleDateString("en-PH", { month: "short", day: "numeric" }) : "";
+function neededBanks() {
+  if (ED) return [ED.bank];
+  const mine = [...ownedBanks()];
+  return S.pscope == "all" || !mine.length ? Object.keys(PROMO_INDEX.banks) : mine;
+}
+async function ensurePromos() {
+  if (PROMO_ALL) return;
+  try {
+    PROMO_INDEX = PROMO_INDEX || await getJSON("promos/index.json");
+    PROMOS_UPDATED = fmtUpdated(PROMO_INDEX.updated);
+    const want = neededBanks().filter(b => PROMO_INDEX.banks[b] && !PROMO_FILES[b]);
+    if (!want.length) { renderPromos(); renderPromoPage(); return; }
+    for (const b of want) PROMO_FILES[b] = getJSON(PROMO_INDEX.banks[b].file).then(d => d.promos || []);
+    const lists = await Promise.all(want.map(b => PROMO_FILES[b]));
+    const seen = new Set(PROMOS.map(p => p.id));
+    PROMOS = [...PROMOS, ...lists.flat().filter(p => !seen.has(p.id))];
+  } catch (e) {
+    for (const b of Object.keys(PROMO_FILES)) delete PROMO_FILES[b];
+    const d = await getJSON("promos.json").catch(() => null);
+    if (!d) return;
+    PROMO_ALL = true; PROMOS = (d.promos || []).filter(p => !ED || p.bank == ED.bank); PROMOS_UPDATED = fmtUpdated(d.updated);
+  }
   renderPromos(); renderPromoPage();
-}).catch(() => {});
+}
+setTimeout(ensurePromos, 0);   // after the first result renders
 
 // ── Promos tab: what's near you, plus browse by category ──
 // "Near you" asks for location only when tapped, looks up named shops and restaurants around you on
@@ -418,8 +513,8 @@ function promoRow(p, extra = "") {
     <span class="meta">${extra}${off ? `<span class="pill offer">${esc(off)}</span>` : ""}<span class="dot" style="background:${BANK_COLOR[p.bank] || "#999"}"></span><span>${esc(p.bank)}${p.cards == "credit+debit" ? " credit &amp; debit" : ""}</span>
     ${ICON[p.category] ? `<span>${ICON[p.category]} ${esc(p.category)}</span>` : ""}${when}${mine ? `<span class="pill good">✓ ${esc(mine)}</span>` : ""}</span></a>`;
 }
-function openPromos(cat) { S.pcat = cat || "All"; save(); go("promos"); }
-function setScope(s) { S.pscope = s; save(); PLIM = 20; renderPromoPage(); }
+function openPromos(cat) { S.pcat = cat || "All"; save(); go("promos"); if (S.shop) { $("pq").value = S.shop; PLIM = 20; renderPromoList(); } }
+function setScope(s) { S.pscope = s; save(); PLIM = 20; renderPromoPage(); ensurePromos(); }
 function setPCat(c) { S.pcat = c; save(); PLIM = 20; renderPromoPage(); }
 function morePromos() { PLIM += 20; renderPromoList(); }
 
@@ -542,9 +637,11 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catc
 
 // ── Opening splash ── shown once per launch (a reload in the same session skips it), ~1.3 s so the
 // swipe and ka-ching finish, then it closes in a circle. CSS also hides it after 3 s in case this script never runs.
-function hideSplash() { const el = $("splash"); if (!el || el.classList.contains("out")) return; el.classList.add("out"); setTimeout(() => el.remove(), 480); }
+// Full splash (~1.3 s) the first time the app is ever opened; later opens play the same sequence at ~0.55x speed.
+const SPLASH_SP = document.documentElement.classList.contains("quick") ? 0.55 : 1;
+function hideSplash() { const el = $("splash"); if (!el || el.classList.contains("out")) return; el.classList.add("out"); setTimeout(() => el.remove(), 480 * SPLASH_SP); }
 if (document.documentElement.classList.contains("nosplash")) $("splash")?.remove();
-else setTimeout(hideSplash, Math.max(0, 1300 - performance.now()));
+else setTimeout(hideSplash, Math.max(0, 1300 * SPLASH_SP - performance.now()));
 
 // Settings link between the full app and the BPI edition.
 if (ED) { const l = $("edLink"); if (l) { l.href = "./"; l.querySelector(".lbl").innerHTML = "Sulit Swipe for all banks<small>Compare cards from every bank</small>"; } }
