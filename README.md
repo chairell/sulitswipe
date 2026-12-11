@@ -7,7 +7,7 @@ Live: https://chairell.github.io/sulitswipe/
 *Formerly Kaskas!*
 
 ## What it does
-- **Three tabs**: Compare, My cards and Settings, with a bottom tab bar, dark mode and native-style touch behaviour.
+- **Four tabs**: Compare, Promos, My cards and Settings, with a bottom tab bar, dark mode and native-style touch behaviour.
 - **My cards**: a searchable list with a switch for each card. Your cards are saved on your phone and stay on next time.
 - **Checkout check**: type the shop or pick a category, enter the amount, and your cards are ranked by value.
 - **Earn → Conversion → Redemption**: each card shows how many points, miles or pesos you earn, how they convert, and what they're worth, with the % back.
@@ -15,6 +15,7 @@ Live: https://chairell.github.io/sulitswipe/
 - **Spend conditions**: cards like Metrobank Cashback and UnionBank Cash Back only pay their top rate after a minimum spend. Tick the condition in My cards if you usually meet it.
 - **Mile value**: set what one airline mile is worth to you (default ₱0.50) to compare miles with cashback fairly.
 - **Promos**: active promos from your banks for the category you picked, with an "ends in N days" flag. Refreshed daily (see below).
+- **Promos tab**: every live promo, for your banks or all banks. **Near you** uses your location once, only when you tap it, to look up named shops and restaurants within 1 km on OpenStreetMap (Overpass API) and match them to promo titles, closest first. Below that, browse by category (with counts and an "Ending soon" chip) or search a shop. Metrobank promos show a tick when one of your cards qualifies.
 - **Cheat sheet**, recent amounts, sharing, an Add to Home Screen guide, and offline support.
 
 ## Card data

@@ -39,17 +39,18 @@ function setAmt(a) { setAmtBox(a); $("slider").value = toSlider(a); compare(true
 
 
 // ── Navigation ──
-const TITLES = { compare: ["Sulit Swipe", "Which card should you swipe?"], cards: ["My cards", "Add the cards in your wallet"], settings: ["Settings", ""] };
+const TITLES = { compare: ["Sulit Swipe", "Which card should you swipe?"], promos: ["Promos", ""], cards: ["My cards", "Add the cards in your wallet"], settings: ["Settings", ""] };
 let tab = "compare";
 function go(t) {
   if (t == tab) { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
   tab = t;
-  for (const v of ["compare", "cards", "settings"]) { $("v-" + v).classList.toggle("active", v == t); $("t-" + v).classList.toggle("on", v == t); }
+  for (const v of ["compare", "promos", "cards", "settings"]) { $("v-" + v).classList.toggle("active", v == t); $("t-" + v).classList.toggle("on", v == t); }
   document.body.classList.toggle("c", t == "compare");
   $("title").textContent = TITLES[t][0]; $("title").classList.toggle("brand", t == "compare");
   $("subtitle").textContent = t == "cards" ? `${S.owned.length} card${S.owned.length == 1 ? "" : "s"} in your wallet` : TITLES[t][1];
   if (t == "compare") { compare(false); }
   if (t == "cards") renderCards();
+  if (t == "promos") { PLIM = 20; renderPromoPage(); }
   if (t == "settings") { $("mileVal").value = S.mileVal; $("prog").value = S.prog; }
   window.scrollTo(0, 0);
   sizeDock();
@@ -300,14 +301,151 @@ function renderPromos() {
     ${here.length ? `<p class="small" style="margin-top:0">${here.length} ${esc(S.cat.toLowerCase())} promo${here.length > 1 ? "s" : ""} from your banks. These can beat the points above, so check the terms.</p>${here.slice(0, 5).map(row).join("")}
       ${here.length > 5 ? `<details class="allp"><summary>Show ${here.length - 5} more ›</summary>${here.slice(5).map(row).join("")}</details>` : ""}`
       : `<p class="small" style="margin:0">No ${esc(S.cat.toLowerCase())} promos from your banks right now. Try another category.</p>`}
-    <p class="small" style="margin-bottom:0">${PROMOS_UPDATED ? `Checked ${esc(PROMOS_UPDATED)} from bank websites. ` : ""}Not covered yet: BDO, UnionBank, PNB and MariBank.</p></div>`;
+    <button class="morebtn" style="text-align:left;padding:0" onclick="openPromos('${S.cat}')">See all promos and what's near you ›</button></div>`;
 }
 let PROMOS_UPDATED = "";
 fetch("promos.json").then(r => r.json()).then(d => {
   PROMOS = d.promos || [];
   PROMOS_UPDATED = d.updated ? new Date(d.updated).toLocaleDateString("en-PH", { month: "short", day: "numeric" }) : "";
-  renderPromos();
+  renderPromos(); renderPromoPage();
 }).catch(() => {});
+
+// ── Promos tab: what's near you, plus browse by category ──
+// "Near you" asks for location only when tapped, looks up named shops and restaurants around you on
+// OpenStreetMap (Overpass API), and matches their names against promo titles. Nothing is stored.
+let PLIM = 20, NEAR = { status: "idle" };
+const NEAR_M = 1000;
+const ENDING = "Ending soon";
+const ownedBanks = () => new Set(CARDS.filter(c => S.owned.includes(c.id)).map(c => c.bank));
+const norm = s => " " + String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[’'`]/g, "")
+  .replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim() + " ";
+const daysLeft = p => p.validUntil ? Math.round((new Date(p.validUntil) - new Date(todayPH())) / 864e5) : null;
+function livePromos() {
+  const t = todayPH(), banks = ownedBanks(), all = S.pscope == "all" || !banks.size;
+  return PROMOS.filter(p => (!p.validUntil || p.validUntil >= t) && (all || banks.has(p.bank)));
+}
+// Metrobank lists which cards qualify; show it when one of them is in the wallet.
+function yourCard(p) {
+  if (!p.cardNames) return null;
+  const mine = CARDS.filter(c => S.owned.includes(c.id) && c.bank == p.bank);
+  const c = mine.find(c => p.cardNames.some(n => { const a = norm(n), b = norm(c.name.replace(/^metrobank\s+/i, "")); return a.includes(b) || b.includes(a); }));
+  return c ? c.name : null;
+}
+function promoRow(p, extra = "") {
+  const d = daysLeft(p), mine = yourCard(p);
+  const when = d == null ? "" : d <= 7 ? `<span class="pill">${d ? `Ends in ${d} day${d > 1 ? "s" : ""}` : "Ends today"}</span>`
+    : `<span>Until ${new Date(p.validUntil).toLocaleDateString("en-PH", { month: "short", day: "numeric", year: "numeric" })}</span>`;
+  return `<a class="promo" href="${esc(p.url)}" target="_blank" rel="noopener"><b>${esc(promoTitle(p))}</b>
+    <span class="meta">${extra}<span class="dot" style="background:${BANK_COLOR[p.bank] || "#999"}"></span><span>${esc(p.bank)}${p.cards == "credit+debit" ? " credit &amp; debit" : ""}</span>
+    ${ICON[p.category] ? `<span>${ICON[p.category]} ${esc(p.category)}</span>` : ""}${when}${mine ? `<span class="pill good">✓ ${esc(mine)}</span>` : ""}</span></a>`;
+}
+function openPromos(cat) { S.pcat = cat || "All"; save(); go("promos"); }
+function setScope(s) { S.pscope = s; save(); PLIM = 20; renderPromoPage(); }
+function setPCat(c) { S.pcat = c; save(); PLIM = 20; renderPromoPage(); }
+function morePromos() { PLIM += 20; renderPromoList(); }
+
+function renderPromoPage() {
+  if (!$("v-promos")) return;
+  const banks = ownedBanks(), scope = banks.size ? S.pscope || "mine" : "all";
+  $("ps-mine").classList.toggle("on", scope == "mine"); $("ps-all").classList.toggle("on", scope == "all");
+  const live = livePromos(), soon = live.filter(p => { const d = daysLeft(p); return d != null && d <= 7; }).length;
+  $("promoCount").textContent = "";
+  if (tab == "promos") $("subtitle").textContent = PROMOS.length ? `${live.length} live promos ${scope == "mine" ? "for your banks" : "across all banks"}` : "Loading promos…";
+  const counts = {}; for (const p of live) counts[p.category] = (counts[p.category] || 0) + 1;
+  const cats = ["All", ...(soon ? [ENDING] : []), ...CATS.filter(c => counts[c])];
+  if (!cats.includes(S.pcat)) S.pcat = "All";
+  $("pcats").innerHTML = cats.map(c => `<button class="chip ${c == S.pcat ? "on" : ""}" onclick="setPCat('${c}')">${c == "All" ? "All" : c == ENDING ? "⏰ " + c : (ICON[c] || "") + " " + c}<small>${c == "All" ? live.length : c == ENDING ? soon : counts[c]}</small></button>`).join("");
+  const on = $("pcats").querySelector(".on"); if (on) on.scrollIntoView({ block: "nearest", inline: "nearest" });
+  renderNear(); renderPromoList();
+}
+
+function renderPromoList() {
+  const q = norm($("pq").value).trim(), live = livePromos();
+  // A search looks across every category, so a shop isn't hidden by the chip that's on.
+  let list = live.filter(p => q || S.pcat == "All" || (S.pcat == ENDING ? (daysLeft(p) ?? 99) <= 7 : p.category == S.pcat));
+  if (q) list = list.filter(p => norm(promoTitle(p) + " " + p.bank).includes(q));
+  list.sort((a, b) => (a.validUntil || "9999").localeCompare(b.validUntil || "9999"));
+  let h;
+  if (!PROMOS.length) h = `<div class="card empty"><div class="spin"></div><p class="small">Loading promos…</p></div>`;
+  else if (!ownedBanks().size && S.pscope != "all") h = "";
+  else if (!list.length) h = `<div class="card empty"><div class="big">🔍</div><h2>No promos found</h2><p class="small">${q ? "Try a shorter name, like “Shopee” or “Starbucks”" : "Try another category"}${S.pscope != "all" && ownedBanks().size ? ", or switch to All banks." : "."}</p></div>`;
+  else h = `<div class="card">${list.slice(0, PLIM).map(p => promoRow(p)).join("")}
+    ${list.length > PLIM ? `<button class="morebtn" onclick="morePromos()">Show ${Math.min(20, list.length - PLIM)} more of ${list.length - PLIM} ›</button>` : ""}</div>`;
+  if (!ownedBanks().size) h = `<div class="card"><p class="small" style="margin:0">Showing promos from every bank. <a href="#" onclick="go('cards');return false">Add your cards</a> to see only the ones you can use.</p></div>` + h;
+  h += `<p class="small" style="margin:12px 4px">Ending soonest first. Always check the bank's terms: some promos need a minimum spend or a specific card.
+    ${PROMOS_UPDATED ? `Checked ${esc(PROMOS_UPDATED)} from bank websites. ` : ""}Not covered yet: BDO, UnionBank, PNB and MariBank.</p>`;
+  $("plist").innerHTML = h;
+}
+
+// Distance in metres between two points.
+function metres(a, b, c, d) {
+  const R = 6371e3, r = x => x * Math.PI / 180, x = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(x));
+}
+// Generic place names that would match too many promo titles.
+const GENERIC_PLACE = new Set(["cafe", "coffee", "restaurant", "bakery", "pharmacy", "drugstore", "hotel", "resort", "spa", "salon", "bank", "atm",
+  "parking", "school", "church", "chapel", "store", "shop", "mall", "market", "grocery", "supermarket", "bar", "grill", "kitchen", "food", "bistro",
+  "gas station", "clinic", "hospital", "office", "home", "the", "sari sari store", "laundry", "barbershop", "tea", "milk tea", "online"]);
+function placeKeys(names) {
+  const keys = new Set();
+  for (const n of names) for (const part of [n, n.split(/\s[-–|(@]\s?|,/)[0]]) {
+    const k = norm(part).trim();
+    if (k.length >= 3 && !GENERIC_PLACE.has(k)) keys.add(" " + k + " ");
+  }
+  return [...keys];
+}
+async function findNearby() {
+  if (!navigator.geolocation) { NEAR = { status: "error", msg: "This browser can't share your location." }; return renderNear(); }
+  NEAR = { status: "locating" }; renderNear();
+  try {
+    const pos = await new Promise((ok, no) => navigator.geolocation.getCurrentPosition(ok, no, { timeout: 15000, maximumAge: 300000 }));
+    const { latitude: la, longitude: lo } = pos.coords;
+    NEAR = { status: "searching" }; renderNear();
+    const query = `[out:json][timeout:25];nwr(around:${NEAR_M},${la},${lo})[name][~"^(shop|amenity|tourism|leisure)$"~"."];out tags center 600;`;
+    const r = await fetch("https://overpass-api.de/api/interpreter", { method: "POST", body: "data=" + encodeURIComponent(query),
+      headers: { "Content-Type": "application/x-www-form-urlencoded" } });
+    if (!r.ok) throw new Error("map " + r.status);
+    const d = await r.json();
+    const places = d.elements.map(e => {
+      const lat = e.lat ?? e.center?.lat, lon = e.lon ?? e.center?.lon, t = e.tags || {};
+      return { name: t.name, keys: placeKeys([t.name, t.brand, t["name:en"]].filter(Boolean)), dist: lat == null ? NEAR_M : metres(la, lo, lat, lon) };
+    }).filter(p => p.keys.length);
+    NEAR = { status: "done", places, count: d.elements.length };
+  } catch (e) {
+    NEAR = { status: "error", msg: e && e.code == 1 ? "Location is off for this site. Turn it on in your browser settings, then try again."
+      : e && e.code ? "Couldn't get your location. Try again outdoors or with Wi-Fi on." : "Couldn't reach the map service. Check your connection and try again." };
+  }
+  renderNear();
+}
+function nearMatches() {
+  const out = [];
+  for (const p of livePromos()) {
+    const t = norm(promoTitle(p));
+    let best = null;
+    for (const pl of NEAR.places) if (pl.keys.some(k => t.includes(k)) && (!best || pl.dist < best.dist)) best = pl;
+    if (best) out.push({ p, pl: best });
+  }
+  return out.sort((a, b) => a.pl.dist - b.pl.dist);
+}
+const fmtDist = m => m < 1000 ? `${Math.max(10, Math.round(m / 10) * 10)} m` : `${(m / 1000).toFixed(1)} km`;
+function renderNear() {
+  const el = $("nearWrap"); if (!el) return;
+  const s = NEAR.status;
+  if (s == "idle") return el.innerHTML = `<div class="card near"><h3>📍 Promos near you</h3>
+    <p class="small" style="margin:4px 0 0">See which shops and restaurants within ${NEAR_M / 1000} km have a promo for your cards. Your location is used once to search the map and isn't saved.</p>
+    <button class="btn primary" onclick="findNearby()">Find promos near me</button></div>`;
+  if (s == "locating" || s == "searching") return el.innerHTML = `<div class="card near"><h3>📍 Promos near you</h3>
+    <p class="small" style="margin:8px 0 0"><span class="spin"></span>${s == "locating" ? "Finding your location…" : "Looking up shops around you…"}</p></div>`;
+  if (s == "error") return el.innerHTML = `<div class="card near"><h3>📍 Promos near you</h3><p class="small" style="margin:4px 0 0">${esc(NEAR.msg)}</p>
+    <button class="btn plain" onclick="findNearby()">Try again</button></div>`;
+  const m = nearMatches();
+  el.innerHTML = `<div class="card near"><div class="row2"><h3>📍 Near you</h3><button class="link" onclick="findNearby()">Refresh</button></div>
+    ${m.length ? `<p class="small" style="margin:4px 0 0">${m.length} promo${m.length > 1 ? "s" : ""} at places within ${NEAR_M / 1000} km, closest first.</p>
+      ${m.slice(0, 8).map(x => promoRow(x.p, `<span class="pill dist">${fmtDist(x.pl.dist)}</span>`)).join("")}
+      ${m.length > 8 ? `<details class="allp"><summary>Show ${m.length - 8} more ›</summary>${m.slice(8).map(x => promoRow(x.p, `<span class="pill dist">${fmtDist(x.pl.dist)}</span>`)).join("")}</details>` : ""}`
+    : `<p class="small" style="margin:4px 0 0">No promos ${S.pscope == "all" || !ownedBanks().size ? "" : "from your banks "}at the ${NEAR.count || ""} places mapped within ${NEAR_M / 1000} km. ${S.pscope == "all" || !ownedBanks().size ? "Browse" : "Try All banks, or browse"} by category below.</p>`}
+    <p class="small" style="margin:8px 0 0">Matched by name from OpenStreetMap, so check the promo covers that branch.</p></div>`;
+}
 
 const q = new URLSearchParams(location.search);
 if (q.get("cat") && CATS.includes(q.get("cat"))) S.cat = q.get("cat");
