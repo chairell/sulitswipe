@@ -37,6 +37,11 @@ Not modelled in the rankings: limited-time promos (they're listed separately), a
 
 **Fixing a parser:** run the **Snapshot promo pages** workflow from the Actions tab. It saves each bank's raw page to the `snapshots` branch. Compare it with the parser in `scripts/sources/`, update the trimmed sample in `scripts/fixtures/`, and run `node scripts/test-parsers.mjs`.
 
+## Usage stats
+`analytics.js` adds Google Analytics 4, so you can see unique users, daily, weekly and monthly active users, sessions and retention (GA4 counts these itself). It also sends a few events: `compare` (with the category), `view_promos`, `find_nearby` and `share` (app or result), plus `edition` and `display_mode` (home screen or browser) on every hit. It never sends the amount, shop, cards or location. Google signals and ad personalisation are off.
+
+`GA_ID` at the top of `analytics.js` holds the measurement ID (GA → Admin → Data streams → Sulit Swipe); set it to `""` to switch analytics off. While it's set, Settings shows "Share anonymous usage stats", which turns it off on that phone.
+
 ## Run it
 Plain HTML/JS, no build step. Served with GitHub Pages from `main` / root.
 

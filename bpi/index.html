@@ -311,6 +311,8 @@ body:not(.c) .dock{display:none}
     <button class="row" style="width:100%;text-align:left" onclick="showGuide(true)"><div class="lbl">Add Sulit Swipe BPI to your home screen<small>Installs as its own app</small></div><span class="chev">›</span></button>
     <button class="row" style="width:100%;text-align:left" onclick="shareApp()"><div class="lbl">Share Sulit Swipe with friends</div><span class="chev">›</span></button>
     <a class="row" id="edLink" href="bpi/" style="text-decoration:none;color:inherit"><div class="lbl">Sulit Swipe BPI edition<small>Only BPI cards and promos, plus which BPI card to get next</small></div><span class="chev">›</span></a>
+    <div class="row" id="statsRow" hidden><div class="lbl">Share anonymous usage stats<small>Helps us see how many people use Sulit Swipe and how often, through Google Analytics. It sees which screens you open and the category you compare, plus your device type and rough area like any website, never your cards, amounts or shops.</small></div>
+      <label class="switch"><input type="checkbox" id="statsOn" onchange="Stats.setEnabled(this.checked)"><i></i></label></div>
     <button class="row" style="width:100%;text-align:left;color:#e5484d" onclick="resetCards()"><div class="lbl">Clear my cards</div></button>
   </div>
   <div class="sect">About the rates</div>
@@ -344,5 +346,6 @@ body:not(.c) .dock{display:none}
 
 <script>window.EDITION = "bpi";</script>
 <script src="cards.js"></script>
+<script src="analytics.js"></script>
 <script src="app.js"></script>
 </body></html>
