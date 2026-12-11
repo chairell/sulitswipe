@@ -28,6 +28,18 @@ assert.deepEqual(bpi.parse(b).map(row), [
 assert.equal(bpi.parse(b)[0].url, "https://www.bpi.com.ph/personal/rewards-and-promotions/promos/leblanc-hotel-and-resort-promo");
 assert.equal(bpi.parse(b.replace(/Credit cards/, "Loans")).length, 2, "BPI: non-credit-card promos dropped");
 
+// BPI "Load more" JSON feed (trimmed; same shape as tabshorizontal.model.json): credit card tab only,
+// expired dropped, BPI's merchant chips decide the category when the title alone would get it wrong
+const bf = bpi.parse(await readFile(new URL("./fixtures/bpi-feed.json", import.meta.url), "utf8"));
+assert.deepEqual(bf.map(row), [
+  ["bpi-bistro-10-by-acacia-hotel-bacolod-promo", "Bistro 10 by Acacia Hotel Bacolod Promo", "2027-10-14", "credit+debit", "Dining"],
+  ["bpi-leblanc-hotel-and-resort-promo", "LeBlanc Hotel and Resort Promo", "2027-01-14", "credit+debit", "Travel"],
+  ["bpi-lazada-sale", "Lazada: 12.12 Sale Promo", "2026-12-13", "credit", "Online"],
+  ["bpi-flexipayzero-online", "FlexipayZero is now available online", null, "credit", "Online"]
+]);
+assert.equal(bf[0].url, "https://www.bpi.com.ph/personal/rewards-and-promotions/promos/bistro-10-by-acacia-hotel-bacolod-promo");
+assert.ok(bpi.listUrls[0].endsWith("tabshorizontal.model.json?sort=newest&page=1"));
+
 // Metrobank: embedded JSON; promos without credit cards dropped; category from Metrobank's own tags
 const m = metrobank.parse(await load("metrobank"));
 assert.deepEqual(m.map(row), [
@@ -55,4 +67,8 @@ assert.equal(y[1].validUntil, "2026-12-20");
 assert.equal(categorize("Lazada: Payday Sale Promo"), "Online");
 assert.equal(categorize("LeBlanc Hotel and Resort Promo"), "Travel");
 assert.equal(categorize("GAP Promo"), "Shopping");
+assert.equal(categorize("Luk Foo Palace by Acacia Hotel Bacolod Promo"), "Dining");
+assert.equal(categorize("Rhapsody Asian Fusion by Aria Hotel & Residences Promo"), "Dining");
+assert.equal(categorize("Bar Cielo by Alta D' Tagaytay Hotel Promo"), "Dining");
+assert.equal(categorize("Aria Hotel & Residences Promo"), "Travel");
 console.log("All parser tests passed.");

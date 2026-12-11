@@ -18,7 +18,7 @@ const OUT = new URL("../promos.json", import.meta.url);
 const UA = "Mozilla/5.0 (compatible; SulitSwipePromoBot/1.0; +https://github.com/chairell/sulitswipe)";
 
 async function get(url) {
-  const r = await fetch(url, { headers: { "user-agent": UA, "accept": "text/html" }, signal: AbortSignal.timeout(30000) });
+  const r = await fetch(url, { headers: { "user-agent": UA, "accept": "text/html,application/json" }, signal: AbortSignal.timeout(30000) });
   if (!r.ok) throw new Error(`${url} -> HTTP ${r.status}`);
   return r.text();
 }

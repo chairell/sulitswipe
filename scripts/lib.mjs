@@ -32,9 +32,13 @@ const CAT_WORDS = [
   ["Transport", /grab\b|angkas|joyride|autosweep|easytrip|rfid/i],
   ["Bills", /meralco|maynilad|manila water|globe|smart|pldt|converge|bills? ?pay|utility/i]
 ];
+const byWords = t => { for (const [cat, re] of CAT_WORDS) if (re.test(t)) return cat; return null; };
 export function categorize(title) {
-  for (const [cat, re] of CAT_WORDS) if (re.test(title)) return cat;
-  return "Shopping";
+  // "Bistro 10 by Acacia Hotel", "Luk Foo Palace by Acacia Hotel": the promo is for the outlet, not the hotel.
+  // An outlet inside a hotel or resort with no other clue is a restaurant or bar.
+  const venue = String(title).match(/^(.+?)\s+by\s+.*\b(hotels?|resorts?|residences|country club)\b/i);
+  if (venue && !/\bat\b/i.test(venue[1]) && !/\b(hotels?|resorts?|residences|villas?|inn|suites)\b/i.test(venue[1])) return byWords(venue[1]) || "Dining";
+  return byWords(title) || "Shopping";
 }
 
 // Latest full date in a block of text, e.g. "June 1 to November 30, 2026" -> "2026-11-30".
