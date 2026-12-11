@@ -29,8 +29,6 @@ jobs:
           unionbank-cc https://www.unionbankph.com/cards/credit-card
           maribank https://www.maribank.ph/
           hsbc https://offers.hsbc.com.ph/
-          hsbc-dining https://offers.hsbc.com.ph/category/dining
-          hsbc-offer https://offers.hsbc.com.ph/offers/299/upgrade-your-next-trip-get-free-luggage-with-an-hsbc-credit-card
           LIST
           # BDO's deals site is an Angular app; keep its main bundle to find the data endpoint.
           js=$(grep -o 'main\.[a-f0-9]*\.js' pages/bdo.html | head -1)

@@ -411,16 +411,21 @@ async function findNearby() {
     const pos = await new Promise((ok, no) => navigator.geolocation.getCurrentPosition(ok, no, { timeout: 15000, maximumAge: 300000 }));
     const { latitude: la, longitude: lo } = pos.coords;
     NEAR = { status: "searching" }; renderNear();
-    const query = `[out:json][timeout:25];nwr(around:${NEAR_M},${la},${lo})[name][~"^(shop|amenity|tourism|leisure)$"~"."];out tags center 600;`;
-    const r = await fetch("https://overpass-api.de/api/interpreter", { method: "POST", body: "data=" + encodeURIComponent(query),
-      headers: { "Content-Type": "application/x-www-form-urlencoded" } });
-    if (!r.ok) throw new Error("map " + r.status);
-    const d = await r.json();
-    const places = d.elements.map(e => {
-      const lat = e.lat ?? e.center?.lat, lon = e.lon ?? e.center?.lon, t = e.tags || {};
-      return { name: t.name, keys: placeKeys([t.name, t.brand, t["name:en"]].filter(Boolean)), dist: lat == null ? NEAR_M : metres(la, lo, lat, lon) };
-    }).filter(p => p.keys.length);
-    NEAR = { status: "done", places, count: d.elements.length };
+    // Banks that publish branch locations (HSBC) are matched by distance; the rest by shop name on OpenStreetMap.
+    let places = [], count = 0, mapFail = false;
+    try {
+      const query = `[out:json][timeout:25];nwr(around:${NEAR_M},${la},${lo})[name][~"^(shop|amenity|tourism|leisure)$"~"."];out tags center 600;`;
+      const r = await fetch("https://overpass-api.de/api/interpreter", { method: "POST", body: "data=" + encodeURIComponent(query),
+        headers: { "Content-Type": "application/x-www-form-urlencoded" } });
+      if (!r.ok) throw new Error("map " + r.status);
+      const d = await r.json(); count = d.elements.length;
+      places = d.elements.map(e => {
+        const lat = e.lat ?? e.center?.lat, lon = e.lon ?? e.center?.lon, t = e.tags || {};
+        return { name: t.name, keys: placeKeys([t.name, t.brand, t["name:en"]].filter(Boolean)), dist: lat == null ? NEAR_M : metres(la, lo, lat, lon) };
+      }).filter(p => p.keys.length);
+    } catch (e) { mapFail = true; }
+    NEAR = { status: "done", places, count, la, lo, mapFail };
+    if (mapFail && !nearMatches().length) NEAR = { status: "error", msg: "Couldn't reach the map service. Check your connection and try again." };
   } catch (e) {
     NEAR = { status: "error", msg: e && e.code == 1 ? "Location is off for this site. Turn it on in your browser settings, then try again."
       : e && e.code ? "Couldn't get your location. Try again outdoors or with Wi-Fi on." : "Couldn't reach the map service. Check your connection and try again." };
@@ -432,7 +437,9 @@ function nearMatches() {
   for (const p of livePromos()) {
     const t = norm(promoTitle(p));
     let best = null;
-    for (const pl of NEAR.places) if (pl.keys.some(k => t.includes(k)) && (!best || pl.dist < best.dist)) best = pl;
+    // A branch location published by the bank beats a name match.
+    if (p.locs && NEAR.la != null) for (const [a, b] of p.locs) { const d = metres(NEAR.la, NEAR.lo, a, b); if (d <= NEAR_M && (!best || d < best.dist)) best = { dist: d, branch: true }; }
+    if (!best) for (const pl of NEAR.places) if (pl.keys.some(k => t.includes(k)) && (!best || pl.dist < best.dist)) best = pl;
     if (best) out.push({ p, pl: best });
   }
   return out.sort((a, b) => a.pl.dist - b.pl.dist);
@@ -451,10 +458,10 @@ function renderNear() {
   const m = nearMatches();
   el.innerHTML = `<div class="card near"><div class="row2"><h3>📍 Near you</h3><button class="link" onclick="findNearby()">Refresh</button></div>
     ${m.length ? `<p class="small" style="margin:4px 0 0">${m.length} promo${m.length > 1 ? "s" : ""} at places within ${NEAR_M / 1000} km, closest first.</p>
-      ${m.slice(0, 8).map(x => promoRow(x.p, `<span class="pill dist">${fmtDist(x.pl.dist)}</span>`)).join("")}
-      ${m.length > 8 ? `<details class="allp"><summary>Show ${m.length - 8} more ›</summary>${m.slice(8).map(x => promoRow(x.p, `<span class="pill dist">${fmtDist(x.pl.dist)}</span>`)).join("")}</details>` : ""}`
+      ${m.slice(0, 8).map(x => promoRow(x.p, `<span class="pill dist">${x.pl.branch ? "📍 " : ""}${fmtDist(x.pl.dist)}</span>`)).join("")}
+      ${m.length > 8 ? `<details class="allp"><summary>Show ${m.length - 8} more ›</summary>${m.slice(8).map(x => promoRow(x.p, `<span class="pill dist">${x.pl.branch ? "📍 " : ""}${fmtDist(x.pl.dist)}</span>`)).join("")}</details>` : ""}`
     : `<p class="small" style="margin:4px 0 0">No promos ${S.pscope == "all" || !ownedBanks().size ? "" : "from your banks "}at the ${NEAR.count || ""} places mapped within ${NEAR_M / 1000} km. ${S.pscope == "all" || !ownedBanks().size ? "Browse" : "Try All banks, or browse"} by category below.</p>`}
-    <p class="small" style="margin:8px 0 0">Matched by name from OpenStreetMap, so check the promo covers that branch.</p></div>`;
+    <p class="small" style="margin:8px 0 0">${NEAR.mapFail ? "The map service didn't answer, so only promos with branch locations from the bank are shown. " : ""}📍 marks a branch the bank lists for that promo. Others are matched by shop name from OpenStreetMap, so check the promo covers that branch.</p></div>`;
 }
 
 const q = new URLSearchParams(location.search);

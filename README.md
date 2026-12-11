@@ -20,14 +20,14 @@ Live: https://chairell.github.io/sulitswipe/
 - **Launch screens**: opening from the home screen shows a branded splash (red, or dark in dark mode) instead of a blank screen, on 13 iPhone and 6 iPad sizes; Android uses the red background and a maskable icon from `manifest.json`. To change the design, edit and run `node scripts/make-splash.mjs` (needs Playwright); it rewrites `splash/` and `icon-maskable-512.png` and writes the `<link>` tags to `splash/links.html` for `index.html`.
 
 ## Card data
-`cards.js` holds 48 cards from BPI, BDO, UnionBank, Metrobank, Maya, MariBank, PNB, EastWest and RCBC, compiled from each bank's website and published terms on Nov 25, 2026. Every card links to its source.
+`cards.js` holds 51 cards from BPI, BDO, UnionBank, Metrobank, Maya, MariBank, PNB, EastWest, RCBC and HSBC, compiled from each bank's website and published terms on Nov 25, 2026 (HSBC on Dec 11, 2026). HSBC Premier Mastercard and Premier Travel Card are left out: they need HSBC Premier, and HSBC doesn't publish their current redemption rates. Every card links to its source.
 
 Not modelled in the rankings: limited-time promos (they're listed separately), annual caps beyond a simple per-cycle limit, and cards with no published earn rate (for example PNB Ze-Lo). Rates change often, so verify before relying on a ranking.
 
 ## Promos
 `promos.json` is updated every day at 5:17 AM Manila time by the **Update promos** GitHub Action (`.github/workflows/promos.yml`). It runs `scripts/fetch-promos.mjs`, which reads each bank's promo pages, drops expired promos and commits the file if anything changed. You can also run it any time from the Actions tab with **Run workflow**.
 
-- **Covered:** BPI, Metrobank (from the structured data embedded in its page, including which cards qualify), RCBC, EastWest (all pages) and Maya (featured credit card deals).
+- **Covered:** BPI (its "Load more" JSON feed), Metrobank (from the structured data embedded in its page, including which cards qualify), RCBC, EastWest (all pages), Maya (featured credit card deals) and HSBC (offers.hsbc.com.ph's JSON feeds, with exact end dates and branch locations; Premier-only offers skipped). HSBC branch locations let "Near you" match by real distance.
 - **Not covered:** BDO (its deals app loads promos through a login-gated API), PNB and UnionBank (their sites refuse automated requests), and MariBank (no promo page).
 - If a bank returns no promos (usually because its page changed), its previous promos are kept and the job is marked failed, so GitHub emails you.
 - RCBC's listing has no end dates, so its promos stay until they disappear from RCBC's page. Categories come from the bank's own tags where it has them (Metrobank, EastWest), otherwise they're guessed from the title, so some land in Shopping.

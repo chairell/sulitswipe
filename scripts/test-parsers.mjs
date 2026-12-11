@@ -8,6 +8,7 @@ import * as metrobank from "./sources/metrobank.mjs";
 import * as rcbc from "./sources/rcbc.mjs";
 import * as eastwest from "./sources/eastwest.mjs";
 import * as maya from "./sources/maya.mjs";
+import * as hsbc from "./sources/hsbc.mjs";
 import { categorize, parseDate, lastDate } from "./lib.mjs";
 
 const load = f => readFile(new URL(`./fixtures/${f}-promos.html`, import.meta.url), "utf8");
@@ -63,6 +64,19 @@ const y = maya.parse(await load("maya"));
 assert.equal(y.length, 5);
 assert.ok(y.every(p => !/crypto|personal loan|smart or tnt/i.test(p.title)));
 assert.equal(y[1].validUntil, "2026-12-20");
+
+// HSBC: feeds embedded in the home page (same shape as /sp/api/v1/offers/<Tag>/tags); Premier-only offers
+// dropped; exact end dates; links use the site's own slugs; branch coordinates kept for "Near you"
+const h = hsbc.parse(await load("hsbc"));
+assert.deepEqual(h.map(row), [
+  ["hsbc-199", "Supersam: 30% OFF at participating branches", "2026-12-31", "credit", "Dining"],
+  ["hsbc-343", "Make your holiday shopping merrier with 12% OFF at the Lazada 12.12 Mega Sale", "2026-12-14", "credit", "Online"],
+  ["hsbc-292", "Up to 40% OFF on Samsung products plus PHP1,000 OFF on your first purchase at the Samsung website", "2026-12-26", "credit", "Shopping"]
+]);
+assert.equal(h[0].url, "https://offers.hsbc.com.ph/offers/199/supersam");
+assert.deepEqual(h[0].locs[0], [14.63497, 121.03096]);
+assert.equal(hsbc.parse(JSON.stringify({ data: [{ id: 1, name: "X", brand: "Rustan's", end_date: "2026-12-31T15:59:59.999Z", tags: ["Shopping"] }] }))[0].url,
+  "https://offers.hsbc.com.ph/offers/1/rustans", "HSBC: API response parsed, apostrophes dropped from slug");
 
 assert.equal(categorize("Lazada: Payday Sale Promo"), "Online");
 assert.equal(categorize("LeBlanc Hotel and Resort Promo"), "Travel");

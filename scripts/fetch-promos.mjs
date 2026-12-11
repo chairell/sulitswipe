@@ -10,8 +10,9 @@ import * as rcbc from "./sources/rcbc.mjs";
 import * as eastwest from "./sources/eastwest.mjs";
 import * as maya from "./sources/maya.mjs";
 import * as metrobank from "./sources/metrobank.mjs";
+import * as hsbc from "./sources/hsbc.mjs";
 
-const SOURCES = [bpi, metrobank, rcbc, eastwest, maya];
+const SOURCES = [bpi, metrobank, rcbc, eastwest, maya, hsbc];
 // Not covered: BDO (its deals app loads promos through a login-gated API), PNB and UnionBank
 // (their sites refuse automated requests), MariBank (no promo page).
 const OUT = new URL("../promos.json", import.meta.url);
@@ -31,7 +32,12 @@ const promos = [], status = {};
 let failed = false;
 for (const src of SOURCES) {
   const found = new Map(), errors = [];
-  for (const url of src.listUrls) {
+  // A source can walk its own pages (e.g. a JSON API with several feeds) instead of a fixed list of URLs.
+  if (src.fetchAll) {
+    try { const r = await src.fetchAll(get); errors.push(...r.errors); for (const p of r.promos) if (!found.has(p.id)) found.set(p.id, p); }
+    catch (e) { errors.push(String(e.message || e)); }
+  }
+  for (const url of src.fetchAll ? [] : src.listUrls) {
     let added = 0;
     try { for (const p of src.parse(await get(url), url)) if (!found.has(p.id)) { found.set(p.id, p); added++; } }
     catch (e) { errors.push(String(e.message || e)); }
