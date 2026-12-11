@@ -3,6 +3,7 @@
 **Which card should you swipe?** A mobile web app that tells you which of *your* credit cards earns the most rewards on the purchase you're about to make.
 
 Live: https://chairell.github.io/sulitswipe/
+BPI edition: https://chairell.github.io/sulitswipe/bpi/ (BPI cards and promos only, plus which BPI card would earn more on each purchase)
 
 *Formerly Kaskas!*
 
@@ -37,3 +38,8 @@ Not modelled in the rankings: limited-time promos (they're listed separately), a
 
 ## Run it
 Plain HTML/JS, no build step. Served with GitHub Pages from `main` / root.
+
+## Editions
+`bpi/` is the **BPI edition**: the same app showing only BPI cards and promos, with an extra "Other BPI cards for this purchase" section that ranks the BPI cards you don't have. It keeps its own saved wallet (its first run copies the BPI cards from the full app) and installs as its own home-screen app.
+
+Don't edit `bpi/index.html` by hand: it's generated from `index.html` by `scripts/make-editions.mjs`, which the **Build editions** workflow runs on every push to main. The filtering lives in `app.js` (search for `EDITION`). To add another bank's edition, add it to `EDITIONS` in the script and to `ED` in `app.js`.

@@ -1,0 +1,28 @@
+name: Build editions
+
+# Rebuilds bank editions (bpi/index.html, bpi/manifest.json) from index.html whenever it changes,
+# so the BPI edition never falls behind the main app.
+on:
+  push:
+    branches: [main]
+    paths: ["index.html", "manifest.json", "scripts/make-editions.mjs"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/make-editions.mjs
+      - name: Commit if changed
+        run: |
+          git config user.name "sulitswipe-bot"
+          git config user.email "sulitswipe-bot@users.noreply.github.com"
+          git add bpi
+          git diff --cached --quiet || (git commit -m "Rebuild editions" && git push)
