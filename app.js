@@ -313,7 +313,7 @@ const breakdown = (x, a) => `<table><tr><td>Earn</td><td>${esc(x.earned)}</td></
 function compare(final) {
   const a = getAmt();
   const mine = CARDS.filter(c => S.owned.includes(c.id));
-  cheatSheet(mine, !a); renderPromos();
+  cheatSheet(mine); renderPromos();
   if (!mine.length) {
     $("results").innerHTML = `<div class="card empty"><div class="big">💳</div><h2>Add your cards first</h2>
       <p class="small">Turn on the cards in your wallet. They stay saved on this phone.${ED && !a ? ` Or enter an amount to see which ${ED.bank} card is best for it.` : ""}</p><button class="btn primary" onclick="go('cards')">Choose my cards</button></div>` + (ED && a ? otherCards(a, null) : "");
@@ -369,15 +369,16 @@ function otherCards(a, best) {
 }
 // Best card per category. Hidden with fewer than 2 cards (every row would be the same card). In a bank edition
 // it covers all of that bank's cards and marks the ones you have, so it doubles as a "which card to get" guide.
-function cheatSheet(mine, openIt) {
-  const pool = ED ? CARDS : mine;
-  if (ED ? !CARDS.length : mine.length < 2) { $("cheatWrap").innerHTML = ""; return; }
-  const wasOpen = $("cheatWrap").querySelector("details[open]");
-  $("cheatWrap").innerHTML = `<details class="card cheat" ${openIt || wasOpen ? "open" : ""}><summary>🧾 Cheat sheet</summary>
-    <p class="small" style="margin:6px 0 0">${ED ? `Best ${ED.bank} card per category for a ₱5,000 purchase. ✓ = in your wallet.` : "Your best card per category, for a ₱5,000 purchase."}</p><table>${CATS.map(cat => {
+// Collapsed by default; stays open if you open it, until the app closes. The <details> element is kept and only
+// its contents are updated, so a tap on it right after typing an amount isn't lost to a redraw.
+function cheatSheet(mine) {
+  const pool = ED ? CARDS : mine, wrap = $("cheatWrap");
+  if (ED ? !CARDS.length : mine.length < 2) { wrap.innerHTML = ""; return; }
+  if (!wrap.querySelector("details")) wrap.innerHTML = `<details class="card cheat"><summary>🧾 Cheat sheet</summary><div class="cheatbody"></div></details>`;
+  wrap.querySelector(".cheatbody").innerHTML = `<p class="small" style="margin:6px 0 0">${ED ? `Best ${ED.bank} card per category for a ₱5,000 purchase. ✓ = in your wallet.` : "Your best card per category, for a ₱5,000 purchase."}</p><table>${CATS.map(cat => {
     const b = pool.map(c => ({ c, v: calc(c, cat, 5000, "").value })).sort((x, y) => y.v - x.v)[0];
     return `<tr><td>${ICON[cat] || ""} ${cat}</td><td><b>${esc(b.c.name)}</b>${ED && S.owned.includes(b.c.id) ? " ✓" : ""} · ${pct1(b.v, 5000)}</td></tr>`;
-  }).join("")}</table></details>`;
+  }).join("")}</table>`;
 }
 function baseUrl() { return location.href.split(/[?#]/)[0]; }
 function doShare(d) {
