@@ -202,7 +202,30 @@ input[type=range]{display:block;width:calc(100% - 32px);margin:12px 16px 2px;hei
 #toast button{border:0;background:none;color:var(--sun);font-weight:800;font-size:14px;padding:4px 0;font-family:inherit}
 body.c #toast{bottom:calc(var(--tab-h) + var(--safe-b) + var(--dock-h,210px) + 10px)}
 body:not(.c) .dock{display:none}
-</style></head><body class="c">
+
+/* Opening splash: picks up where the launch screen leaves off, swipes the card in, then fades. Tap to skip. */
+#splash{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  background:#ff4d2e;color:#fff;transition:opacity .35s ease,visibility .35s;animation:spAuto .35s ease 3s forwards}
+#splash .art{width:min(52vw,320px);height:min(52vw,320px)}#splash .art svg{width:100%;height:100%;display:block;overflow:visible}
+#splash .tile{display:none}
+#splash h1{margin:3vw 0 0;font-size:min(11.5vw,62px);font-weight:900;letter-spacing:-.03em;line-height:1.1}
+#splash p{margin:2vw 0 0;font-size:min(4.5vw,24px);font-weight:600;color:rgba(255,255,255,.85)}
+#splash .cardg{transform-box:fill-box;transform-origin:center;animation:spCard .6s cubic-bezier(.2,.9,.3,1.2) both}
+#splash .lines{animation:spLines .5s ease-out .15s both}
+#splash p{animation:spFade .4s ease .35s both}
+#splash.out{opacity:0;visibility:hidden}
+.nosplash #splash{display:none}
+@media (prefers-color-scheme: dark){#splash{background:#16111f}#splash .tile{display:inline}#splash .art{width:min(42vw,260px);height:min(42vw,260px)}
+  #splash h1{color:#ff4d2e}#splash p{color:#a59cb6}}
+@media (prefers-reduced-motion: reduce){#splash .cardg,#splash .lines,#splash p{animation:none}}
+@keyframes spCard{from{transform:translateX(-38%) rotate(8deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes spLines{from{transform:translateX(30px) scaleX(.2);opacity:0}to{transform:none;opacity:1}}
+@keyframes spFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes spAuto{to{opacity:0;visibility:hidden}}
+</style>
+<script>try{if(sessionStorage.ssSplash)document.documentElement.classList.add("nosplash");sessionStorage.ssSplash=1}catch(e){}</script>
+</head><body class="c">
+<div id="splash" aria-hidden="true" onclick="hideSplash()"><div class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true"><rect class="tile" width="512" height="512" rx="112" fill="#ff4d2e"/><g class="lines" stroke-linecap="round" stroke-width="22"><path d="M70 214h80" stroke="#ffd23f"/><path d="M48 262h96" stroke="#fff" opacity=".85"/><path d="M78 310h66" stroke="#ffd23f"/></g><g class="cardg"><g transform="rotate(-10 300 262)"><rect x="168" y="152" width="280" height="190" rx="26" fill="#fff"/><rect x="168" y="194" width="280" height="38" fill="#1b1230"/><rect x="196" y="276" width="86" height="28" rx="8" fill="#ffd23f"/></g></g></svg></div><h1>Sulit Swipe</h1><p>Which card should you swipe?</p></div>
 
 <header class="top"><h1 id="title" class="brand">Sulit Swipe</h1><div class="sub" id="subtitle">Which card should you swipe?</div></header>
 
