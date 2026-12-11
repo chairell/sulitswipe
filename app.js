@@ -73,8 +73,8 @@ function go(t) {
   $("subtitle").textContent = t == "cards" ? `${S.owned.length} card${S.owned.length == 1 ? "" : "s"} in your wallet` : TITLES[t][1];
   if (t == "compare") { compare(false); }
   if (t == "cards") renderCards();
-  if (t == "promos") { PLIM = 20; renderPromoPage(); }
-  if (t == "settings") { $("mileVal").value = S.mileVal; $("prog").value = S.prog; }
+  if (t == "promos") { PLIM = 20; renderPromoPage(); track("promos"); }
+  if (t == "settings") { $("mileVal").value = S.mileVal; $("prog").value = S.prog; $("statsRow").hidden = !Stats.configured(); $("statsOn").checked = Stats.enabled(); }
   window.scrollTo(0, 0);
   sizeDock();
 }
@@ -343,6 +343,7 @@ function compare(final) {
   if (ED) h += otherCards(a, w);
   $("results").innerHTML = h;
   window._last = { r, a };
+  track("compare", S.cat);
 }
 // When the best card you own is weak, say so and point to something better (a bank card you don't have, in an edition).
 function hint(w, a) {
@@ -385,9 +386,10 @@ function doShare(d) {
   if (navigator.share) navigator.share(d).catch(() => {});
   else navigator.clipboard.writeText(`${d.text} ${d.url}`).then(() => toast("Link copied"));
 }
-function shareApp() { doShare({ title: ED ? `Sulit Swipe ${ED.label}` : "Sulit Swipe", text: `Find out which of your ${ED ? ED.bank + " " : ""}cards earns the most on every purchase:`, url: baseUrl() }); }
+function shareApp() { track("share", "app"); doShare({ title: ED ? `Sulit Swipe ${ED.label}` : "Sulit Swipe", text: `Find out which of your ${ED ? ED.bank + " " : ""}cards earns the most on every purchase:`, url: baseUrl() }); }
 function shareResult() {
   const { r, a } = window._last, w = r[0];
+  track("share", "result");
   doShare({ title: "Sulit Swipe", text: `${w.c.name} got me ${pct(w.value, a)} back on ${S.cat.toLowerCase()}. Which of your cards wins?`,
     url: `${baseUrl()}?cat=${encodeURIComponent(S.cat)}&amt=${a}` });
 }
@@ -570,6 +572,7 @@ function placeKeys(names) {
   return [...keys];
 }
 async function findNearby() {
+  track("near");
   if (!navigator.geolocation) { NEAR = { status: "error", msg: "This browser can't share your location." }; return renderNear(); }
   NEAR = { status: "locating" }; renderNear();
   try {
