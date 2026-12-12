@@ -1,9 +1,6 @@
 {"bank":"RCBC","promos":[
 {"id":"rcbc-siliconvalleybodegasale-1226","bank":"RCBC","title":"Special Offers at Silicon Valley Bodega Sale","url":"https://rcbccredit.com/promos/SiliconValleyBodegaSale-1226","validUntil":null,"cards":"credit","category":"Shopping"},
-{"id":"rcbc-lazupi1212-26","bank":"RCBC","title":"EXTRA UP TO ₱2,000 OFF with UnionPay on Lazada 12.12 Sale","url":"https://rcbccredit.com/promos/LazUPI1212-26","validUntil":null,"cards":"credit","category":"Online"},
 {"id":"rcbc-laz1212-26","bank":"RCBC","title":"Lazada 12.12 Sale: EXTRA ₱500 OFF","url":"https://rcbccredit.com/promos/Laz1212-26","validUntil":null,"cards":"credit","category":"Online"},
-{"id":"rcbc-aa2xp12-26","bank":"RCBC","title":"12.12 Double AirAsia points","url":"https://rcbccredit.com/promos/AA2XP12-26","validUntil":null,"cards":"credit","category":"Travel"},
-{"id":"rcbc-trip1212-26","bank":"RCBC","title":"12 DAYS OF CHRISTMAS at Trip.com","url":"https://rcbccredit.com/promos/TRIP1212-26","validUntil":null,"cards":"credit","category":"Travel"},
 {"id":"rcbc-zcc1212-26","bank":"RCBC","title":"EXTRA ₱1,000 OFF at ZALORA 12.12 Sale","url":"https://rcbccredit.com/promos/ZCC1212-26","validUntil":null,"cards":"credit","category":"Online"},
 {"id":"rcbc-shopee1212-26","bank":"RCBC","title":"Shopee 12.12 Sale: EXTRA ₱500 OFF","url":"https://rcbccredit.com/promos/Shopee1212-26","validUntil":null,"cards":"credit","category":"Online"},
 {"id":"rcbc-jcbchoosedayrr-1226","bank":"RCBC","title":"FREE Cheesy Ensaimada 4-pc Pack at Red Ribbon","url":"https://rcbccredit.com/promos/JCBChoosedayRR-1226","validUntil":null,"cards":"credit","category":"Shopping"},
@@ -29,7 +26,6 @@
 {"id":"rcbc-visa8kcb-26","bank":"RCBC","title":"Spend Anywhere Overseas Visa Promo","url":"https://rcbccredit.com/promos/VISA8KCB-26","validUntil":null,"cards":"credit","category":"Overseas"},
 {"id":"rcbc-yoshinoya-1026","bank":"RCBC","title":"#JCBChooseDay: ₱30 Bento Meal at Yoshinoya","url":"https://rcbccredit.com/promos/Yoshinoya-1026","validUntil":null,"cards":"credit","category":"Shopping"},
 {"id":"rcbc-anthemgroup","bank":"RCBC","title":"Exclusive Offers at Anthem Group","url":"https://rcbccredit.com/promos/AnthemGroup","validUntil":null,"cards":"credit","category":"Shopping"},
-{"id":"rcbc-waltermartsupermarket-1026","bank":"RCBC","title":"FREE CDO Holiday Ham at WalterMart Supermarket","url":"https://rcbccredit.com/promos/WalterMartSupermarket-1026","validUntil":null,"cards":"credit","category":"Groceries"},
 {"id":"rcbc-jcbestbites-2","bank":"RCBC","title":"JCBestBites Dining Deals","url":"https://rcbccredit.com/promos/jcbestbites-2","validUntil":null,"cards":"credit","category":"Dining"},
 {"id":"rcbc-15-off-at-ace-bags-and-luggage-4012","bank":"RCBC","title":"15% OFF at ACE Bags and Luggage","url":"https://rcbccredit.com/promos/15-off-at-ace-bags-and-luggage-4012","validUntil":null,"cards":"credit","category":"Shopping"},
 {"id":"rcbc-wgwsamsonite","bank":"RCBC","title":"Samsonite Welcome Gift","url":"https://rcbccredit.com/promos/wgwsamsonite","validUntil":null,"cards":"credit","category":"Shopping"},

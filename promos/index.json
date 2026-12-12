@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-12",
+ "updated": "2026-12-13",
  "sources": {
   "BPI": {
    "ok": true,
@@ -7,15 +7,15 @@
   },
   "Metrobank": {
    "ok": true,
-   "count": 469
+   "count": 466
   },
   "RCBC": {
    "ok": true,
-   "count": 162
+   "count": 158
   },
   "EastWest": {
    "ok": true,
-   "count": 119
+   "count": 118
   },
   "Maya": {
    "ok": true,
@@ -27,17 +27,17 @@
   }
  },
  "banks": {
-  "Metrobank": {
-   "file": "promos/metrobank.json",
-   "count": 469
-  },
-  "EastWest": {
-   "file": "promos/eastwest.json",
-   "count": 119
-  },
   "BPI": {
    "file": "promos/bpi.json",
    "count": 298
+  },
+  "Metrobank": {
+   "file": "promos/metrobank.json",
+   "count": 466
+  },
+  "EastWest": {
+   "file": "promos/eastwest.json",
+   "count": 118
   },
   "HSBC": {
    "file": "promos/hsbc.json",
@@ -49,7 +49,7 @@
   },
   "RCBC": {
    "file": "promos/rcbc.json",
-   "count": 162
+   "count": 158
   }
  }
 }
