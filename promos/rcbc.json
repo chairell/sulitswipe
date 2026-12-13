@@ -1,8 +1,6 @@
 {"bank":"RCBC","promos":[
-{"id":"rcbc-siliconvalleybodegasale-1226","bank":"RCBC","title":"Special Offers at Silicon Valley Bodega Sale","url":"https://rcbccredit.com/promos/SiliconValleyBodegaSale-1226","validUntil":null,"cards":"credit","category":"Shopping"},
-{"id":"rcbc-laz1212-26","bank":"RCBC","title":"Lazada 12.12 Sale: EXTRA ₱500 OFF","url":"https://rcbccredit.com/promos/Laz1212-26","validUntil":null,"cards":"credit","category":"Online"},
+{"id":"rcbc-rcc1212-26","bank":"RCBC","title":"Rustan's 12.12 Sale: EXTRA 10% OFF","url":"https://rcbccredit.com/promos/RCC1212-26","validUntil":null,"cards":"credit","category":"Groceries"},
 {"id":"rcbc-zcc1212-26","bank":"RCBC","title":"EXTRA ₱1,000 OFF at ZALORA 12.12 Sale","url":"https://rcbccredit.com/promos/ZCC1212-26","validUntil":null,"cards":"credit","category":"Online"},
-{"id":"rcbc-shopee1212-26","bank":"RCBC","title":"Shopee 12.12 Sale: EXTRA ₱500 OFF","url":"https://rcbccredit.com/promos/Shopee1212-26","validUntil":null,"cards":"credit","category":"Online"},
 {"id":"rcbc-jcbchoosedayrr-1226","bank":"RCBC","title":"FREE Cheesy Ensaimada 4-pc Pack at Red Ribbon","url":"https://rcbccredit.com/promos/JCBChoosedayRR-1226","validUntil":null,"cards":"credit","category":"Shopping"},
 {"id":"rcbc-ptp-1226","bank":"RCBC","title":"30% OFF + Free Shipping at Potico.ph","url":"https://rcbccredit.com/promos/PTP-1226","validUntil":null,"cards":"credit","category":"Shopping"},
 {"id":"rcbc-fst-1226","bank":"RCBC","title":"25% OFF + FREE Shipping at Flowerstore.ph","url":"https://rcbccredit.com/promos/FST-1226","validUntil":null,"cards":"credit","category":"Shopping"},

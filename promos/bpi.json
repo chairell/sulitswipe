@@ -1,9 +1,4 @@
 {"bank":"BPI","promos":[
-{"id":"bpi-lazada-sale","bank":"BPI","title":"Lazada: 12.12 Sale Promo","url":"https://www.bpi.com.ph/personal/rewards-and-promotions/promos/lazada-sale","validUntil":"2026-12-13","cards":"credit","category":"Online"},
-{"id":"bpi-shopee-sale","bank":"BPI","title":"Shopee: 12.12 Sale Promo","url":"https://www.bpi.com.ph/personal/rewards-and-promotions/promos/shopee-sale","validUntil":"2026-12-13","cards":"credit","category":"Online"},
-{"id":"bpi-zalora-sale","bank":"BPI","title":"ZALORA: 12.12 Sale Promo","url":"https://www.bpi.com.ph/personal/rewards-and-promotions/promos/zalora-sale","validUntil":"2026-12-13","cards":"credit","category":"Online"},
-{"id":"bpi-shopee-promo","bank":"BPI","title":"Shopee Promo","url":"https://www.bpi.com.ph/personal/rewards-and-promotions/promos/shopee-promo","validUntil":"2026-12-13","cards":"credit","category":"Online"},
-{"id":"bpi-mijo-reserva-and-mijo-comfort-food-promo","bank":"BPI","title":"Mijo Reserva and Mijo Comfort Food Promo","url":"https://www.bpi.com.ph/personal/rewards-and-promotions/promos/mijo-reserva-and-mijo-comfort-food-promo","validUntil":"2026-12-13","cards":"credit+debit","category":"Dining"},
 {"id":"bpi-our-home-promo","bank":"BPI","title":"Our Home Promo","url":"https://www.bpi.com.ph/personal/rewards-and-promotions/promos/our-home-promo","validUntil":"2026-12-14","cards":"credit+debit","category":"Shopping"},
 {"id":"bpi-fairmont-spa-promo","bank":"BPI","title":"Fairmont Spa Promo","url":"https://www.bpi.com.ph/personal/rewards-and-promotions/promos/fairmont-spa-promo","validUntil":"2026-12-14","cards":"credit+debit","category":"Drugstore"},
 {"id":"bpi-esotico-jewelry-promo","bank":"BPI","title":"Esotico Jewelry Promo","url":"https://www.bpi.com.ph/personal/rewards-and-promotions/promos/esotico-jewelry-promo","validUntil":"2026-12-14","cards":"credit+debit","category":"Shopping"},
