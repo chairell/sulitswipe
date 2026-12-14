@@ -66,7 +66,7 @@ let tab = "compare";
 function go(t) {
   if (t == tab) { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
   tab = t;
-  for (const v of ["compare", "promos", "cards", "settings"]) { $("v-" + v).classList.toggle("active", v == t); $("t-" + v).classList.toggle("on", v == t); }
+  for (const v of ["compare", "promos", "cards", "settings"]) { $("v-" + v).classList.toggle("active", v == t); $("t-" + v).classList.toggle("on", v == t); v == t ? $("t-" + v).setAttribute("aria-current", "page") : $("t-" + v).removeAttribute("aria-current"); }
   document.body.classList.toggle("c", t == "compare");
   $("title").textContent = TITLES[t][0]; $("title").classList.toggle("brand", t == "compare");
   if (ED && t == "compare") $("title").insertAdjacentHTML("beforeend", ` <span class="edtag">${ED.bank} EDITION</span>`);
@@ -152,7 +152,7 @@ function pickShop(i) {
 function shopDone() {   // Enter or leaving the field: take an exact match if there is one
   const m = shopMatches($("shop").value);
   if (m.length && m[0].keys.includes(nkey($("shop").value))) pickShop(SHOPS.indexOf(m[0]));
-  else { $("shopSug").hidden = true; $("cats").hidden = false; sizeDock(); }
+  else { $("shopSug").hidden = true; $("cats").hidden = false; sizeDock(); compare(false); }
 }
 function clearShop() {
   S.shop = ""; S.merch = ""; $("shop").value = ""; $("shopClear").hidden = true;
@@ -314,6 +314,9 @@ function compare(final) {
   const a = getAmt();
   const mine = CARDS.filter(c => S.owned.includes(c.id));
   cheatSheet(mine); renderPromos();
+  // No cards yet (full app): hide the dock so the "Choose my cards" button is in view.
+  const none = !ED && !mine.length;
+  if (none != document.body.classList.contains("nocards")) { document.body.classList.toggle("nocards", none); sizeDock(); }
   if (!mine.length) {
     $("results").innerHTML = `<div class="card empty"><div class="big">💳</div><h2>Add your cards first</h2>
       <p class="small">Turn on the cards in your wallet. They stay saved on this phone.${ED && !a ? ` Or enter an amount to see which ${ED.bank} card is best for it.` : ""}</p><button class="btn primary" onclick="go('cards')">Choose my cards</button></div>` + (ED && a ? otherCards(a, null) : "");
@@ -330,11 +333,11 @@ function compare(final) {
   let h = `<div class="card win hero">
     ${w.value / a >= GOOD ? `<span class="badge">USE THIS ONE 🔥</span>` : `<span class="badge soft">BEST OF YOUR CARDS</span>`}
     <div class="bank">${esc(w.c.bank)}</div><div class="hname">${esc(w.c.name)}</div>
-    <div class="hval">${pesoHero(w.value)} <span>back</span></div><div class="hpct">${pct1(w.value, a)} on ${peso0(a)} · ${ICON[S.cat] || ""} ${S.shop ? `${esc(S.shop)} <span class="small">(${esc(S.cat)})</span>` : esc(S.cat)}</div>
+    <div class="hval">${pesoHero(w.value)} <span>back</span></div><div class="hpct">${pct1(w.value, a)} on ${peso0(a)} · ${ICON[S.cat] || ""} ${S.shop && (S.merch || document.activeElement != $("shop")) ? `${esc(S.shop)} <span class="small">(${esc(S.cat)})</span>` : esc(S.cat)}</div>
     ${hint(w, a)}
     ${badgeHtml(w)}
-    <details class="how" ${open ? "open" : ""}><summary>How is this calculated?</summary>${breakdown(w, a)}</details>
-    <button class="sharelink" onclick="shareResult()">Share result ↗</button></div>`;
+    <button class="sharelink" onclick="shareResult()">Share ↗</button>
+    <details class="how" ${open ? "open" : ""}><summary>How is this calculated?</summary>${breakdown(w, a)}</details></div>`;
   if (r.length > 1) h += `<div class="sect">Your other cards</div><div class="card">${r.slice(1).map(x => {
     const diff = w.value - x.value;
     return `<details class="rowd"><summary><div class="rtop"><span class="rname">${esc(x.c.name)}</span><span class="rpct">${x.value ? pct(x.value, a) : "0%"}</span></div>
