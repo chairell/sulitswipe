@@ -1,8 +1,4 @@
 {"bank":"BPI","promos":[
-{"id":"bpi-our-home-promo","bank":"BPI","title":"Our Home Promo","url":"https://www.bpi.com.ph/personal/rewards-and-promotions/promos/our-home-promo","validUntil":"2026-12-14","cards":"credit+debit","category":"Shopping"},
-{"id":"bpi-fairmont-spa-promo","bank":"BPI","title":"Fairmont Spa Promo","url":"https://www.bpi.com.ph/personal/rewards-and-promotions/promos/fairmont-spa-promo","validUntil":"2026-12-14","cards":"credit+debit","category":"Drugstore"},
-{"id":"bpi-esotico-jewelry-promo","bank":"BPI","title":"Esotico Jewelry Promo","url":"https://www.bpi.com.ph/personal/rewards-and-promotions/promos/esotico-jewelry-promo","validUntil":"2026-12-14","cards":"credit+debit","category":"Shopping"},
-{"id":"bpi-dr-kong-promo","bank":"BPI","title":"Dr. Kong Promo","url":"https://www.bpi.com.ph/personal/rewards-and-promotions/promos/dr-kong-promo","validUntil":"2026-12-14","cards":"credit+debit","category":"Shopping"},
 {"id":"bpi-bpi-rewards-accelerator-promo","bank":"BPI","title":"BPI Rewards Accelerator Promo","url":"https://www.bpi.com.ph/personal/rewards-and-promotions/promos/bpi-rewards-accelerator-promo","validUntil":"2026-12-15","cards":"credit","category":"Travel"},
 {"id":"bpi-hong-kong-disneyland-bpi-special-offer-2026","bank":"BPI","title":"Hong Kong Disneyland & BPI Special Offer 2026","url":"https://www.bpi.com.ph/personal/rewards-and-promotions/promos/hong-kong-disneyland-bpi-special-offer-2026","validUntil":"2026-12-15","cards":"credit","category":"Online"},
 {"id":"bpi-club-wyndham-promo","bank":"BPI","title":"Club Wyndham 2026 Promo Offer","url":"https://www.bpi.com.ph/personal/rewards-and-promotions/promos/club-wyndham-promo","validUntil":"2026-12-15","cards":"credit","category":"Travel"},
