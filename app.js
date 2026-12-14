@@ -302,7 +302,7 @@ function tagTap(e, el) {
   const n = el.parentElement.nextElementSibling, same = !n.hidden && n.dataset.src == el.dataset.d;
   n.textContent = el.dataset.d; n.dataset.src = el.dataset.d; n.hidden = same;
 }
-const RATES_CHECKED = "Nov 25, 2026";
+const RATES_CHECKED = "Dec 14, 2026";
 const breakdown = (x, a) => `<table><tr><td>Earn</td><td>${esc(x.earned)}</td></tr><tr><td>Conversion</td><td>${esc(x.conv)}</td></tr>
   <tr><td>Redemption</td><td>${esc(x.redeem)}</td></tr><tr><td>Value</td><td>${peso(x.value)} (${pct(x.value, a)} back)</td></tr></table>
   ${x.notes.length ? `<p class="small">${x.notes.map(esc).join("<br>")}</p>` : ""}

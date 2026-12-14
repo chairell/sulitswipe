@@ -23,7 +23,7 @@ BPI edition: https://chairell.github.io/sulitswipe/bpi/ (BPI cards and promos on
 - **Launch screens**: opening from the home screen shows a branded splash (red, or dark in dark mode) instead of a blank screen, on 13 iPhone and 6 iPad sizes; Android uses the red background and a maskable icon from `manifest.json`. To change the design, edit and run `node scripts/make-splash.mjs` (needs Playwright); it rewrites `splash/` and `icon-maskable-512.png` and writes the `<link>` tags to `splash/links.html` for `index.html`.
 
 ## Card data
-`cards.js` holds 51 cards from BPI, BDO, UnionBank, Metrobank, Maya, MariBank, PNB, EastWest, RCBC and HSBC, compiled from each bank's website and published terms on Nov 25, 2026 (HSBC on Dec 11, 2026). HSBC Premier Mastercard and Premier Travel Card are left out: they need HSBC Premier, and HSBC doesn't publish their current redemption rates. Every card links to its source.
+`cards.js` holds 51 cards from BPI, BDO, UnionBank, Metrobank, Maya, MariBank, PNB, EastWest, RCBC and HSBC, compiled from each bank's website and published terms on Nov 25, 2026 and rechecked on Dec 14, 2026 (HSBC checked Dec 11, 2026). Metrobank cards use the rates that take effect on Dec 29, 2026. HSBC Premier Mastercard and Premier Travel Card are left out: they need HSBC Premier, and HSBC doesn't publish their current redemption rates. Every card links to its source.
 
 Not modelled in the rankings: limited-time promos (they're listed separately), annual caps beyond a simple per-cycle limit, and cards with no published earn rate (for example PNB Ze-Lo). Rates change often, so verify before relying on a ranking.
 
