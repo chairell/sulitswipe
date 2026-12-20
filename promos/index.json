@@ -1,13 +1,13 @@
 {
- "updated": "2026-12-20",
+ "updated": "2026-12-21",
  "sources": {
   "BPI": {
    "ok": true,
-   "count": 292
+   "count": 290
   },
   "Metrobank": {
    "ok": true,
-   "count": 494
+   "count": 490
   },
   "RCBC": {
    "ok": true,
@@ -23,21 +23,21 @@
   },
   "HSBC": {
    "ok": true,
-   "count": 43
+   "count": 42
   }
  },
  "banks": {
   "BPI": {
    "file": "promos/bpi.json",
-   "count": 292
+   "count": 290
   },
   "Metrobank": {
    "file": "promos/metrobank.json",
-   "count": 494
+   "count": 490
   },
   "HSBC": {
    "file": "promos/hsbc.json",
-   "count": 43
+   "count": 42
   },
   "EastWest": {
    "file": "promos/eastwest.json",
