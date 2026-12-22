@@ -4,6 +4,7 @@
 // Card types
 //   cash   : cashback/rebate. rates = fraction per category; merch = merchant overrides.
 //   points : bank points.  per = pesos per point (perCat/perMerch override), mult = multiplier by category.
+//            bonusMerch = extra points a merchant adds on top of the card's own earn: {merchant: {per, by}}.
 //            redeem = list of options: {kind:"cash", val: pesos per point} or {kind:"miles", ppm: points per mile, prog}
 //   miles  : earns airline miles directly (same fields as points; redeem is miles at ppm 1).
 // Optional
@@ -119,7 +120,9 @@ const CARDS = [
     note: "6% at supermarkets and 2% on Meralco (via UnionBank Online) only after ₱10,000 other spend.",
     src: "https://unionbankph.com/sites/default/files/2023-12/UBLegal_Rewards-Program-Aug23.pdf" },
   { id: "ub_cebpac", bank: "UnionBank", name: "UnionBank Cebu Pacific (Gold / Platinum)", type: "points", per: 200, perMerch: { cebpac: 100 },
+    bonusMerch: { cebpac: { per: 20, by: "Cebu Pacific" } },
     redeem: [{ kind: "cash", val: 1, label: "Go Rewards (1 point = ₱1)" }],
+    note: "At Cebu Pacific, the airline adds 1 Go Rewards point per ₱20 on top of the card's 1 per ₱100 (UnionBank's Go Rewards FAQ: a ₱10,000 ticket earns 100 + 500 = 600 points).",
     src: "https://gorewards.unionbankph.com/cebupacific" },
   { id: "ub_gorewards", bank: "UnionBank", name: "UnionBank Go Rewards (Gold / Platinum)", type: "points", per: 200,
     redeem: [{ kind: "cash", val: 1, label: "Go Rewards (1 point = ₱1)" }],
