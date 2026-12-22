@@ -273,7 +273,11 @@ function calc(c, cat, a, m) {
   const per = (m && c.perMerch && c.perMerch[m]) || (c.perCat && c.perCat[cat]) || c.per;
   let mult = (c.mult && c.mult[cat]) || 1;
   if (c.choose && picks(c).some(o => c.choose.options[o].includes(cat))) mult = c.choose.mult;
-  const units = Math.floor(a / per) * mult;
+  const own = Math.floor(a / per) * mult;
+  // A merchant's own bonus (e.g. Cebu Pacific's 1 point per ₱20) stacks on the card's earn.
+  const bon = m && c.bonusMerch && c.bonusMerch[m];
+  const extra = bon ? Math.floor(a / bon.per) : 0;
+  const units = own + extra;
   const unit = c.type == "miles" ? "mile" : "point";
   const opts = c.redeem.map(o => o.kind == "cash"
     ? { o, v: units * o.val, conv: `1 ${unit} = ₱${num(o.val)}`, how: o.label }
@@ -289,9 +293,12 @@ function calc(c, cat, a, m) {
   if (c.cap && v > c.cap) { v = c.cap; badges.unshift({ t: "Capped", warn: true, d: `This purchase would earn more, but the cap limits it to ${peso0(c.cap)}.` }); }
   if (best.o.kind == "miles") badges.push({ t: `1 mile = ${peso(S.mileVal)}`, d: `Value assumes 1 airline mile = ${peso(S.mileVal)}. Change it in Settings.` });
   if (mult > 1) badges.push({ t: `${mult}x ${cat}`, good: true, d: `This card earns ${mult}x points on ${cat}.` });
+  if (bon) badges.push({ t: `+ ${bon.by} bonus`, good: true, d: `${bon.by} adds 1 ${unit} per ₱${bon.per} on top of the card's own earn.` });
   const other = opts.filter(x => x !== best).map(x => `${x.how}: ${peso(x.v)}${pool.includes(x) ? "" : " (not your programme)"}`);
   if (other.length) notes.push("Other option — " + other.join("; ") + ".");
-  return { earned: `${num(units)} ${unit}s (₱${per} per ${unit}${mult > 1 ? `, ${mult}x on ${cat}` : ""})`,
+  return { earned: bon
+      ? `${num(units)} ${unit}s (${num(own)} from the card at ₱${per} per ${unit}, plus ${num(extra)} from ${bon.by} at ₱${bon.per} per ${unit})`
+      : `${num(units)} ${unit}s (₱${per} per ${unit}${mult > 1 ? `, ${mult}x on ${cat}` : ""})`,
     conv: best.conv, redeem: best.how, value: v, notes, badges };
 }
 

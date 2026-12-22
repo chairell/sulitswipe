@@ -12,7 +12,7 @@ BPI edition: https://chairell.github.io/sulitswipe/bpi/ (BPI cards and promos on
 - **My cards**: a searchable list with a switch for each card. Your cards are saved on your phone and stay on next time.
 - **Checkout check**: type where you're paying ("Where are you paying?" suggests known shops and sets the category and any shop bonus, e.g. Landers, Shopee, Cebu Pacific) or pick a category, enter the amount, and your cards are ranked by value. Promos at that shop come first.
 - **Earn → Conversion → Redemption**: each card shows how many points, miles or pesos you earn, how they convert, and what they're worth, with the % back.
-- **Merchant bonuses**: Landers, Robinsons, Puregold, Cebu Pacific, PAL, Singapore Airlines, Petron, Shell, Meralco and Shopee are recognised.
+- **Merchant bonuses**: Landers, Robinsons, Puregold, Cebu Pacific, PAL, Singapore Airlines, Petron, Shell, Meralco and Shopee are recognised. At Cebu Pacific, the UnionBank Cebu Pacific card also counts Cebu Pacific's own 1 point per ₱20 on top of the card's 1 per ₱100.
 - **Spend conditions**: cards like Metrobank Cashback and UnionBank Cash Back only pay their top rate after a minimum spend. Tick the condition in My cards if you usually meet it.
 - **Mile value**: set what one airline mile is worth to you (default ₱0.50) to compare miles with cashback fairly.
 - **Promos**: active promos from your banks for the category you picked, with an "ends in N days" flag. Refreshed daily (see below).
