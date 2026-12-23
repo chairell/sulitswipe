@@ -3,7 +3,7 @@
 //
 // Card types
 //   cash   : cashback/rebate. rates = fraction per category; merch = merchant overrides.
-//   points : bank points.  per = pesos per point (perCat/perMerch override), mult = multiplier by category.
+//   points : bank points.  per = pesos per point (perCat/perMerch override), mult = multiplier by category (Other sets the rest; 0 = no earn).
 //            bonusMerch = extra points a merchant adds on top of the card's own earn: {merchant: {per, by}}.
 //            redeem = list of options: {kind:"cash", val: pesos per point} or {kind:"miles", ppm: points per mile, prog}
 //   miles  : earns airline miles directly (same fields as points; redeem is miles at ppm 1).
@@ -11,7 +11,7 @@
 //   minTxn : minimum single-transaction amount to earn.
 //   cap    : max reward per statement cycle (pesos), applied as an upper limit for one transaction.
 //   capNote: cap text shown to the user.
-//   cond   : spend condition the user can tick in "My cards"; {label, rates|merch} replace base rates when ticked.
+//   cond   : spend condition the user can tick in "My cards"; {label, rates|merch|mult} replace base rates when ticked.
 //   choose : bonus categories the cardholder picks with the bank; {n, mult, options: {bank label: [app categories]}, def}.
 //   note   : shown under the result.
 
@@ -75,6 +75,16 @@ const CARDS = [
     redeem: [BPI_CASH, { kind: "miles", ppm: 16000 / 2200, prog: "PAL Mabuhay Miles (with bonus)" }],
     note: "2 points per ₱20. PAL bonus miles cut to 1,200 per 1,000 from Nov 16, 2026.",
     src: "https://www.bpi.com.ph/rewards/earn/purchase-with-your-bpi-credit-card" },
+  { id: "bpi_omni", bank: "BPI", checked: "Dec 23, 2026", name: "BPI Omni Card", type: "points", per: 50,
+    mult: { Other: 0 },
+    cond: { label: "I spend ₱10,000+ in-store (not online) each cycle", mult: { Online: 3, Other: 0 } },
+    redeem: [BPI_CASH],
+    note: "3 BPI points per ₱50 online (card not present), only in cycles with ₱10,000+ non-online spend. In-store spend earns nothing. No cap; points don't expire. Bills paid in the BPI app don't earn.",
+    src: "https://www.bpi.com.ph/personal/cards/credit-cards/bpi-omni-card/bpi-omni-card-terms-and-conditions" },
+  { id: "bpi_freeplus", bank: "BPI", checked: "Dec 23, 2026", name: "BPI Free+ Card", type: "cash",
+    rates: { Other: 0 },
+    note: "Earns no points or cashback on purchases. No annual fee for life. Its one reward: 15% back on last month's interest when you pay at least the minimum on time.",
+    src: "https://www.bpi.com.ph/personal/cards/credit-cards/free-plus-card/terms-and-conditions" },
   { id: "bpi_amore", bank: "BPI", name: "BPI Amore Cashback Card", type: "cash", minTxn: 1000,
     rates: { Groceries: 0.04, Drugstore: 0.01, Bills: 0.01, Other: 0.003 }, capNote: "₱15,000 cashback a year",
     note: "Earns only on single transactions of ₱1,000 or more (terms updated Nov 26, 2026).",
