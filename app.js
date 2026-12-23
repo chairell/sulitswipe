@@ -271,7 +271,9 @@ function calc(c, cat, a, m) {
   }
   // points / miles
   const per = (m && c.perMerch && c.perMerch[m]) || (c.perCat && c.perCat[cat]) || c.per;
-  let mult = (c.mult && c.mult[cat]) || 1;
+  // mult may set Other (e.g. 0 for a card that earns only in one category); a ticked cond can replace it.
+  const mults = Object.assign({}, c.mult, cond && cond.mult);
+  let mult = mults[cat] ?? mults.Other ?? 1;
   if (c.choose && picks(c).some(o => c.choose.options[o].includes(cat))) mult = c.choose.mult;
   const own = Math.floor(a / per) * mult;
   // A merchant's own bonus (e.g. Cebu Pacific's 1 point per ₱20) stacks on the card's earn.
@@ -279,6 +281,7 @@ function calc(c, cat, a, m) {
   const extra = bon ? Math.floor(a / bon.per) : 0;
   const units = own + extra;
   const unit = c.type == "miles" ? "mile" : "point";
+  if (mult == 0 && !extra) return { earned: `No ${unit}s on ${cat}`, conv: "—", redeem: "—", value: 0, notes, badges };
   const opts = c.redeem.map(o => o.kind == "cash"
     ? { o, v: units * o.val, conv: `1 ${unit} = ₱${num(o.val)}`, how: o.label }
     : { o, v: units / o.ppm * S.mileVal, conv: o.ppm == 1 ? (unit == "mile" ? "None — earned as miles directly" : `1 ${unit} = 1 mile`) : `${num(o.ppm)} ${unit}s = 1 ${o.prog.split(" (")[0]} mile`,
