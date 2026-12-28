@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-27",
+ "updated": "2026-12-28",
  "sources": {
   "BPI": {
    "ok": true,
@@ -15,7 +15,7 @@
   },
   "EastWest": {
    "ok": true,
-   "count": 138
+   "count": 137
   },
   "Maya": {
    "ok": true,
@@ -27,13 +27,13 @@
   }
  },
  "banks": {
-  "EastWest": {
-   "file": "promos/eastwest.json",
-   "count": 138
-  },
   "Metrobank": {
    "file": "promos/metrobank.json",
    "count": 508
+  },
+  "EastWest": {
+   "file": "promos/eastwest.json",
+   "count": 137
   },
   "BPI": {
    "file": "promos/bpi.json",
