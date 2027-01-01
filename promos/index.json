@@ -1,55 +1,59 @@
 {
- "updated": "2026-12-31",
+ "updated": "2027-01-01",
  "sources": {
   "BPI": {
    "ok": true,
-   "count": 263
+   "count": 246
   },
   "Metrobank": {
    "ok": true,
-   "count": 477
+   "count": 255
   },
   "RCBC": {
    "ok": true,
-   "count": 146
+   "count": 88
   },
   "EastWest": {
    "ok": true,
-   "count": 133
+   "count": 91
   },
   "Maya": {
    "ok": true,
    "count": 1
   },
   "HSBC": {
-   "ok": true,
-   "count": 37
+   "ok": false,
+   "count": 17,
+   "note": "No promos found this run; kept the previous list.",
+   "errors": [
+    "https://offers.hsbc.com.ph/ -> HTTP 503"
+   ]
   }
  },
  "banks": {
   "BPI": {
    "file": "promos/bpi.json",
-   "count": 263
+   "count": 246
   },
   "Metrobank": {
    "file": "promos/metrobank.json",
-   "count": 477
+   "count": 255
   },
   "EastWest": {
    "file": "promos/eastwest.json",
-   "count": 133
-  },
-  "HSBC": {
-   "file": "promos/hsbc.json",
-   "count": 37
+   "count": 91
   },
   "Maya": {
    "file": "promos/maya.json",
    "count": 1
   },
+  "HSBC": {
+   "file": "promos/hsbc.json",
+   "count": 17
+  },
   "RCBC": {
    "file": "promos/rcbc.json",
-   "count": 146
+   "count": 88
   }
  }
 }
