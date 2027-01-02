@@ -1,13 +1,13 @@
 {
- "updated": "2027-01-01",
+ "updated": "2027-01-02",
  "sources": {
   "BPI": {
    "ok": true,
-   "count": 246
+   "count": 245
   },
   "Metrobank": {
    "ok": true,
-   "count": 255
+   "count": 252
   },
   "RCBC": {
    "ok": true,
@@ -33,11 +33,11 @@
  "banks": {
   "BPI": {
    "file": "promos/bpi.json",
-   "count": 246
+   "count": 245
   },
   "Metrobank": {
    "file": "promos/metrobank.json",
-   "count": 255
+   "count": 252
   },
   "EastWest": {
    "file": "promos/eastwest.json",
